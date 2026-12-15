@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ספריית התוכן של יאיר</title>
+<style>
+:root{--bg:#0b0b0d;--card:#151518;--line:#2a2824;--gold:#c9a45c;--gold2:#e6c886;--txt:#f2efe8;--mut:#9a958a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(900px 400px at 50% -100px,#2a2213,var(--bg) 70%) no-repeat,var(--bg);color:var(--txt);font-family:"Segoe UI",Heebo,Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:rgba(11,11,13,.94);border-bottom:1px solid var(--line);padding:12px 14px 10px}
+h1{font-size:20px;color:var(--gold2);letter-spacing:.5px}
+h1 small{font-size:12px;color:var(--mut);font-weight:400;margin-inline-start:8px}
+input{width:100%;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:inherit;font-size:16px;padding:11px 14px;outline:none}
+input:focus{border-color:var(--gold)}
+nav{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip b{color:var(--gold);font-weight:600;margin-inline-start:6px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#14100a}.chip.on b{color:#14100a}
+main{padding:14px;max-width:1300px;margin:auto}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.th{color:inherit;text-decoration:none;position:relative;aspect-ratio:4/5;background:#000;display:block}
+.th img{width:100%;height:100%;object-fit:contain;display:block}
+.nt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:linear-gradient(160deg,#1a1710,#0d0d0f);text-align:center}.nt .ico{font-size:34px;color:var(--gold2)}.nt .nm{font-size:13px;color:var(--mut);line-height:1.4;max-height:5.6em;overflow:hidden;unicode-bidi:plaintext}
+.play{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid var(--gold2)}
+.play:after{content:"";position:absolute;top:13px;left:17px;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent var(--gold2)}
+.meta{padding:8px 10px 0;font-size:13px;line-height:1.35;height:44px;overflow:hidden;unicode-bidi:plaintext;text-align:right}
+.date{padding:2px 10px;font-size:11px;color:var(--mut)}
+.btns{display:grid;grid-template-columns:2fr 3fr;gap:6px;padding:8px 10px 10px}
+.btns a,.btns button{white-space:nowrap;border:1px solid var(--line);background:#1d1c1f;color:var(--txt);border-radius:9px;padding:9px 4px;font-family:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
+.btns .main{grid-column:1/-1;background:linear-gradient(180deg,var(--gold2),var(--gold));border:0;color:#14100a;font-weight:700}
+#more{display:block;margin:18px auto;padding:12px 30px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gold);color:#14100a;padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.empty{color:var(--mut);text-align:center;padding:40px}
+@media(max-width:520px){#grid{grid-template-columns:1fr 1fr;gap:9px}main{padding:9px}}
+</style>
+</head>
+<body>
+<header>
+<h1>ספריית התוכן <small id="sum"></small></h1>
+<input id="q" type="search" placeholder="חיפוש לפי שם…">
+<nav id="chips"></nav>
+</header>
+<main><div id="grid"></div><button id="more" class="chip" hidden>עוד פריטים</button></main>
+<div id="toast">הקישור הועתק</div>
+<script>
+const CATS={daily:"מוטיבציה יומית",motivation:"משפטי מוטיבציה",regular:"אנשים רגילים",riddles:"חידות",gilui:"גילוי הקסם",reels:"סרטוני קסמים לרשתות",others:"קסמים של אחרים",shorts:"תוכן ליוטיוב ורשתות",photos:"צילומי מוטיבציה",drafts:"סבבים ישנים"};
+let ITEMS=[];
+let cat="all",q="",limit=40;
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const link=(x,c,href)=>{const a=el("a",c,x);a.href=href;a.target="_blank";a.rel="noopener";return a};
+
+const Q=[];let run=0;
+function pump(){while(run<4&&Q.length){const im=Q.shift();run++;load(im,im._tr||0)}}
+function load(im,tr){const u="https://drive.google.com/thumbnail?id="+im.dataset.id+"&sz=w400"+(tr?"&r="+tr:"");
+ const t=new Image();
+ t.onload=()=>{im.src=u;run--;pump()};
+ t.onerror=()=>{run--;if(tr<3){setTimeout(()=>{Q.push(im);pump()},1500*(tr+1));im._tr=tr+1;}else im._ph();pump()};
+ t.src=u}
+const io2=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){io2.unobserve(e.target);e.target._tr=0;Q.push(e.target);pump()}})},{rootMargin:"300px"});
+function chips(){const n=$("chips");n.textContent="";
+ [["all","הכל",ITEMS.length],...Object.entries(CATS).map(([k,v])=>[k,v,ITEMS.filter(i=>i.c===k).length])].forEach(([k,v,c])=>{
+  const b=el("button","chip"+(k===cat?" on":""),v);b.append(el("b",null,c));b.onclick=()=>{cat=k;limit=40;chips();draw()};n.append(b)})}
+function draw(){const g=$("grid");g.textContent="";
+ const list=ITEMS.filter(i=>(cat==="all"||i.c===cat)&&i.n.toLowerCase().includes(q));
+ $("sum").textContent=list.length+" פריטים";
+ list.slice(0,limit).forEach(i=>{
+  const view="https://drive.google.com/file/d/"+i.id+"/view",d=el("div","item");
+  const th=link("","th",view);
+  const ph=()=>{th.textContent="";th.classList.add("nt");th.append(el("span","ico",i.v?"▶":"🖼"),el("span","nm",i.n.replace(/\.[a-z0-9]+$/i,"")));};
+  if(i.t){const im=el("img");im.alt="";im.dataset.id=i.id;th.append(im);if(i.v)th.append(el("span","play"));im._ph=ph;io2.observe(im)}else ph();
+  const bt=el("div","btns"),cp=el("button",null,"העתק קישור");
+  cp.onclick=()=>copy(view);
+  bt.append(link("פתח","main",view),link("הורד",null,"https://drive.google.com/uc?export=download&id="+i.id),cp);
+  d.append(th,el("div","meta",i.n.replace(/\.(png|jpe?g|mp4|mov)$/i,"")),el("div","date",CATS[i.c]+" · "+i.d.split("-").reverse().join(".")),bt);g.append(d)});
+ if(!list.length)g.append(el("div","empty","לא נמצאו פריטים"));
+ $("more").hidden=list.length<=limit}
+function copy(t){const done=()=>{$("toast").className="show";setTimeout(()=>$("toast").className="",1400)};
+ const old=()=>{const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();done()};
+ navigator.clipboard?navigator.clipboard.writeText(t).then(done,old):old()}
+$("q").oninput=e=>{q=e.target.value.trim().toLowerCase();limit=40;draw()};
+$("more").onclick=()=>{limit+=40;draw()};
+async function boot(){
+ const g=$("grid");
+ try{
+  let k=(location.hash.match(/k=([\w-]+)/)||[])[1];
+  try{if(k)localStorage.setItem("lk",k);else k=localStorage.getItem("lk")}catch(e){}
+  if(!k)throw 0;
+  if(location.hash)history.replaceState(null,"",location.pathname);
+  const b=Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+  const raw=Uint8Array.from(atob(await (await fetch("data.enc?v="+Date.now())).text()),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey("raw",b,"AES-GCM",false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));
+  ITEMS=JSON.parse(new TextDecoder().decode(pt));
+  chips();draw();
+  new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$("more").hidden){limit+=40;draw()}},{rootMargin:"600px"}).observe($("more"));
+ }catch(e){g.append(el("div","empty","הקישור לא תקין. יש לפתוח את הקישור המלא שנשלח."))}
+}
+boot();
+</script>
+</body>
+</html>
