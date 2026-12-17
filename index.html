@@ -44,6 +44,28 @@ h2{font-size:13px;color:var(--mut);font-weight:600;margin:18px 2px 8px;letter-sp
 #old{width:100%;margin-top:10px;color:var(--mut);background:none}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:14px;right:14px;max-width:430px;margin:auto;background:var(--gold);color:#14100a;padding:12px 16px;border-radius:14px;font-weight:700;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:9}
 #toast button{background:#14100a;color:var(--gold2);border:0;padding:7px 14px}
+.pick{width:100%;margin-bottom:10px;letter-spacing:.3px;box-shadow:0 6px 22px rgba(201,164,92,.22)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.dh h1{padding:0;text-align:right;font-size:21px}
+.dh .sub{font-size:12px;color:var(--mut)}
+.dh button{padding:8px 14px}
+.bar{height:5px;background:#1d1c1f;border-radius:9px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .25s}
+.dbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#board{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.dc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.dc.done{border-color:var(--gold)}.dc .tag.ok{top:6px;bottom:auto}
+.dc .cl{font-size:12px;font-weight:700;color:var(--gold2);text-align:center;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc .th{position:relative;aspect-ratio:4/5;background:#000;display:block;text-decoration:none}
+.dc .th img{width:100%;height:100%;object-fit:contain;display:block}
+.dc.done .th img,.dc.done .th .ph{opacity:.3}
+.dc .ph{flex-direction:column;gap:8px}.dc .ph b{font-size:28px;font-weight:400;color:var(--gold2)}
+.dc .dn{font-size:11px;color:var(--mut);padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:center}
+.dc .da{padding:7px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dc .da>*{padding:9px 2px;font-size:13px;white-space:nowrap}
+.dc .da .gold{grid-column:1/-1;font-size:14px!important;padding:11px 2px!important}
+.dc .da .on{border-color:var(--gold);color:var(--gold2);font-weight:700}
+.note{color:var(--mut);font-size:12px;text-align:center;margin-top:12px}
 [hidden]{display:none!important}
 .empty{color:var(--mut);text-align:center;padding:30px;grid-column:1/-1}
 </style>
@@ -51,7 +73,9 @@ h2{font-size:13px;color:var(--mut);font-weight:600;margin:18px 2px 8px;letter-sp
 <body>
 <main>
 <nav class="tabs-nav"><a href="index.html" class="on">לפרסום</a><a href="library.html">הספרייה</a></nav>
+<div id="home">
 <h1>מה מפרסמים עכשיו</h1>
+<button id="pick" class="gold pick">✦ בחר לי את היום</button>
 <div id="tabs"></div>
 <h2 id="nh">הבא לפרסום</h2>
 <div id="next"></div>
@@ -59,10 +83,18 @@ h2{font-size:13px;color:var(--mut);font-weight:600;margin:18px 2px 8px;letter-sp
 <div id="list"></div>
 <button id="more" hidden>עוד</button>
 <button id="old" hidden></button>
+</div>
+<section id="day" hidden>
+<div class="dh"><div><h1>היום שלך</h1><div class="sub" id="dsub"></div></div><button id="dback">חזרה</button></div>
+<div class="bar"><i id="dbar"></i></div>
+<div class="dbtns"><button id="dnew">🎲 רענן יום</button><button id="dall" class="mark"></button></div>
+<div id="board"></div>
+<div class="note" id="note"></div>
+</section>
 </main>
 <div id="toast"><span></span><button>ביטול</button></div>
 <script>
-const CATS={motivation:"משפטי מוטיבציה",daily:"מוטיבציה יומית",regular:"אנשים רגילים",riddles:"חידות",gilui:"גילוי הקסם",reels:"סרטוני קסמים לרשתות",others:"קסמים של אחרים",shorts:"תוכן ליוטיוב ורשתות",photos:"צילומי מוטיבציה",drafts:"סבבים ישנים"};
+const CATS={motivation:"משפטי מוטיבציה",daily:"מוטיבציה יומית",regular:"אנשים רגילים",riddles:"חידות",gilui:"גילוי הקסם",others:"קסמים של אחרים",shorts:"תוכן ליוטיוב ורשתות",photos:"צילומי מוטיבציה",drafts:"סבבים ישנים"};
 let ITEMS=[],PUB={},skip={},cat="motivation",view="free",limit=12,ready={};
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -87,15 +119,28 @@ function unmark(i){delete PUB[i.id];delete skip[i.id];save();render();toast("ה�
 // סרטונים: גוגל חוסם לדף לקרוא אותם, לכן הם בהורדה ישירה ולא בשיתוף מהדף.
 function prepare(i){
  if(ready[i.id])return ready[i.id];
- const r=ready[i.id]={file:null,err:false,on:null};
+ const r=ready[i.id]={file:null,err:false,subs:[]};
  (async()=>{try{
   const res=await fetch("https://lh3.googleusercontent.com/d/"+i.id+"=s0",{referrerPolicy:"no-referrer"});if(!res.ok)throw 0;
   const bl=await res.blob();if(!bl.type.startsWith("image/"))throw 0;
   r.file=new File([bl],"yair-"+i.id.slice(0,8)+(bl.type==="image/png"?".png":".jpg"),{type:bl.type});
- }catch(e){r.err=true}r.on&&r.on()})();
+ }catch(e){r.err=true}r.subs.forEach(f=>f())})();
  return r}
 function saveFile(f){const a=el("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 
+// כפתור הפעולה הראשי של פריט: שיתוף תמונה, הורדת סרטון, או פתיחה בדרייב
+function action(i,cls){
+ const link=(x,href)=>{const a=el("a","btn "+cls,x);a.href=href;a.target="_blank";a.rel="noopener";return a};
+ if(!i.t)return link("פתח בדרייב",open_(i));
+ if(i.v)return link("הורד את הסרטון",dl(i));
+ const share=btn("",cls),r=prepare(i);
+ const can=f=>navigator.canShare&&navigator.canShare({files:[f]});
+ const state=()=>{
+  if(r.err){share.disabled=false;share.textContent="פתח בדרייב";share.onclick=()=>window.open(open_(i),"_blank")}
+  else if(!r.file){share.disabled=true;share.textContent="מכין את התמונה…"}
+  else if(can(r.file)){share.disabled=false;share.textContent="שתף לסטטוס";share.onclick=()=>navigator.share({files:[r.file]}).then(()=>toast("אחרי שעלה: סמן כפורסם")).catch(e=>{if(e.name!=="AbortError")saveFile(r.file)})}
+  else{share.disabled=false;share.textContent="הורד למכשיר";share.onclick=()=>saveFile(r.file)}};
+ r.subs.push(state);state();return share}
 function tabs(){const n=$("tabs");n.textContent="";
  Object.entries(CATS).forEach(([k,v])=>{const l=ITEMS.filter(i=>i.c===k),f=l.filter(i=>!PUB[i.id]).length;
   const b=btn("",k===cat?"on":"",()=>{cat=k;limit=12;view="free";try{localStorage.setItem("cat",k)}catch(e){}render();$("nh").scrollIntoView({behavior:"smooth"})});
@@ -108,17 +153,7 @@ function next(){const box=$("next");box.textContent="";
  const pv=el("div","pv");
  const none=()=>{pv.textContent="";pv.className="pv none";pv.append(el("span","ico",i.v?"▶":"🖼"),el("span",null,"אין תצוגה מקדימה. פתח בדרייב כדי לראות"))};
  if(i.t){const im=el("img");im.alt="";im.referrerPolicy="no-referrer";im.src=thumb(i,800);im.onerror=none;pv.append(im)}else none();
- const a=el("div","acts");let share;
- if(!i.t){share=el("a","btn wide gold","פתח בדרייב");share.href=open_(i);share.target="_blank";share.rel="noopener"}
- else if(i.v){share=el("a","btn wide gold","הורד את הסרטון");share.href=dl(i);share.target="_blank";share.rel="noopener"}
- else{share=btn("","wide gold");const r=prepare(i);
-  const can=f=>navigator.canShare&&navigator.canShare({files:[f]});
-  const state=()=>{
-   if(r.err){share.disabled=false;share.textContent="פתח בדרייב";share.onclick=()=>window.open(open_(i),"_blank")}
-   else if(!r.file){share.disabled=true;share.textContent="מכין את התמונה…"}
-   else if(can(r.file)){share.disabled=false;share.textContent="שתף לסטטוס";share.onclick=()=>navigator.share({files:[r.file]}).then(()=>toast("אחרי שעלה: סמן כפורסם")).catch(e=>{if(e.name!=="AbortError")saveFile(r.file)})}
-   else{share.disabled=false;share.textContent="הורד למכשיר";share.onclick=()=>saveFile(r.file)}};
-  r.on=state;state()}
+ const a=el("div","acts"),share=action(i,"wide gold");
  const o=el("a","btn","פתח בדרייב");o.href=open_(i);o.target="_blank";o.rel="noopener";
  const sk=btn("דלג בינתיים",i.t?"":"wide",()=>{skip[i.id]=1;render()});
  a.append(share,btn("✓ סמן כפורסם","wide mark",()=>mark([i])));if(i.t)a.append(o);a.append(sk);
@@ -141,7 +176,45 @@ function list(){const s=$("seg");s.textContent="";
  o.hidden=!(view==="free"&&before>0);
  o.textContent="את "+before+" הישנים שלפני הפריט הנוכחי כבר פרסמתי";
  o.onclick=()=>{const x=free().slice(0,before);if(confirm("לסמן "+x.length+" פריטים כפורסמו?"))mark(x)}}
-function render(){tabs();next();list()}
+// ---------- בחר לי את היום ----------
+const SLOTS=["motivation","daily","riddles","gilui","regular","shorts"];
+let DAY=null;
+const today=()=>new Date().toLocaleDateString("en-CA");
+const byId=id=>ITEMS.find(i=>i.id===id);
+const saveDay=()=>{try{localStorage.setItem("day",JSON.stringify(DAY))}catch(e){}};
+const hasDay=()=>DAY&&DAY.date===today();
+function newDay(){const old=DAY?DAY.ids:{};DAY={date:today(),ids:{}};
+ SLOTS.forEach(c=>{let f=ITEMS.filter(i=>i.c===c&&!PUB[i.id]);if(f.length>1)f=f.filter(i=>i.id!==old[c]);
+  if(f.length)DAY.ids[c]=f[Math.floor(Math.random()*f.length)].id});
+ saveDay()}
+function swap(c){const l=ITEMS.filter(i=>i.c===c),at=l.findIndex(i=>i.id===DAY.ids[c]);
+ for(let n=1;n<l.length;n++){const x=l[(at+n)%l.length];if(!PUB[x.id]){DAY.ids[c]=x.id;saveDay();day();return}}
+ toast("אין עוד פריט זמין בקטגוריה הזו")}
+function showDay(open){$("day").hidden=!open;$("home").hidden=open;try{sessionStorage.setItem("dayopen",open?"1":"")}catch(e){}scrollTo(0,0)}
+function card(c,i){const done=!!PUB[i.id],d=el("div","dc"+(done?" done":""));
+ const th=el("a","th");th.href=open_(i);th.target="_blank";th.rel="noopener";
+ const ph=()=>{const p=el("span","ph");p.append(el("b",null,i.v?"▶":"🖼"),el("span",null,clean(i.n)));return p};
+ if(i.t){const im=el("img");im.alt=clean(i.n);im.referrerPolicy="no-referrer";im.onerror=()=>im.replaceWith(ph());im.src=thumb(i,400);th.append(im);if(i.v)th.append(el("span","tag","סרטון"))}else th.append(ph());
+ if(done)th.append(el("span","tag ok","✓ פורסם"));
+ const a=el("div","da");
+ a.append(action(i,"gold"),btn("🔄 החלף","",()=>swap(c)),done?btn("✓ פורסם","on",()=>unmark(i)):btn("סמן שפורסם","",()=>mark([i])));
+ d.append(el("div","cl",CATS[c]),th,el("div","dn",clean(i.n)),a);return d}
+function day(){
+ const have=hasDay(),list=have?SLOTS.map(c=>[c,byId(DAY.ids[c])]).filter(x=>x[1]):[];
+ const n=list.filter(x=>PUB[x[1].id]).length;
+ $("pick").textContent=have?"✦ היום שלי · "+n+" מתוך "+list.length+" פורסמו":"✦ בחר לי את היום";
+ if(!have){showDay(false);return}
+ $("dsub").textContent=new Date().toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"numeric"})+" · "+n+" מתוך "+list.length+" פורסמו";
+ $("dbar").style.width=(list.length?n/list.length*100:0)+"%";
+ const g=$("board");g.textContent="";list.forEach(([c,i])=>g.append(card(c,i)));
+ const miss=SLOTS.filter(c=>!byId(DAY.ids[c]));
+ $("note").textContent=miss.length?"אין פריט זמין ב: "+miss.map(c=>CATS[c]).join(", "):"";
+ $("dall").disabled=n===list.length;$("dall").textContent=n===list.length?"✓ היום בוצע":"סמן יום כבוצע";
+ $("dall").onclick=()=>mark(list.map(x=>x[1]).filter(i=>!PUB[i.id]))}
+$("pick").onclick=()=>{if(!ITEMS.length)return;if(!hasDay())newDay();day();showDay(true)};
+$("dback").onclick=()=>showDay(false);
+$("dnew").onclick=()=>{newDay();day();scrollTo({top:0,behavior:"smooth"})};
+function render(){tabs();next();list();day()}
 $("more").onclick=()=>{limit+=24;list()};
 async function boot(){
  try{
@@ -158,7 +231,9 @@ async function boot(){
   const ord=i=>i.c==="riddles"?i.n.replace(/^חידה (\d+) · סבב (\d+)$/,"$2-$1"):i.n;
   ITEMS=JSON.parse(new TextDecoder().decode(pt)).filter(i=>CATS[i.c]).sort((a,b)=>a.d.localeCompare(b.d)||ord(a).localeCompare(ord(b),"he",{numeric:true}));
   try{const c=localStorage.getItem("cat");if(CATS[c])cat=c}catch(e){}
+  try{DAY=JSON.parse(localStorage.getItem("day")||"null")}catch(e){}
   render();
+  try{if(sessionStorage.getItem("dayopen")&&hasDay())showDay(true)}catch(e){}
  }catch(e){$("next").textContent="";$("next").append(el("div","empty","הקישור לא תקין. יש לפתוח את הקישור המלא שנשלח."))}
 }
 document.querySelectorAll(".tabs-nav a").forEach(a=>a.addEventListener("click",()=>{a.href=a.getAttribute("href").split("#")[0]+location.hash}));
