@@ -2,104 +2,166 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>ספריית התוכן של יאיר</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="לפרסום">
+<title>מה מפרסמים עכשיו</title>
 <style>
 :root{--bg:#0b0b0d;--card:#151518;--line:#2a2824;--gold:#c9a45c;--gold2:#e6c886;--txt:#f2efe8;--mut:#9a958a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(900px 400px at 50% -100px,#2a2213,var(--bg) 70%) no-repeat,var(--bg);color:var(--txt);font-family:"Segoe UI",Heebo,Arial,sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:5;background:rgba(11,11,13,.94);border-bottom:1px solid var(--line);padding:12px 14px 10px}
-h1{font-size:20px;color:var(--gold2);letter-spacing:.5px}
-h1 small{font-size:12px;color:var(--mut);font-weight:400;margin-inline-start:8px}
-input{width:100%;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:inherit;font-size:16px;padding:11px 14px;outline:none}
-input:focus{border-color:var(--gold)}
-nav{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
-.chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
-.chip b{color:var(--gold);font-weight:600;margin-inline-start:6px}
-.chip.on{background:var(--gold);border-color:var(--gold);color:#14100a}.chip.on b{color:#14100a}
-main{padding:14px;max-width:1300px;margin:auto}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.th{color:inherit;text-decoration:none;position:relative;aspect-ratio:4/5;background:#000;display:block}
-.th img{width:100%;height:100%;object-fit:contain;display:block}
-.nt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:linear-gradient(160deg,#1a1710,#0d0d0f);text-align:center}.nt .ico{font-size:34px;color:var(--gold2)}.nt .nm{font-size:13px;color:var(--mut);line-height:1.4;max-height:5.6em;overflow:hidden;unicode-bidi:plaintext}
-.play{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid var(--gold2)}
-.play:after{content:"";position:absolute;top:13px;left:17px;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent var(--gold2)}
-.meta{padding:8px 10px 0;font-size:13px;line-height:1.35;height:44px;overflow:hidden;unicode-bidi:plaintext;text-align:right}
-.date{padding:2px 10px;font-size:11px;color:var(--mut)}
-.btns{display:grid;grid-template-columns:2fr 3fr;gap:6px;padding:8px 10px 10px}
-.btns a,.btns button{white-space:nowrap;border:1px solid var(--line);background:#1d1c1f;color:var(--txt);border-radius:9px;padding:9px 4px;font-family:inherit;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}
-.btns .main{grid-column:1/-1;background:linear-gradient(180deg,var(--gold2),var(--gold));border:0;color:#14100a;font-weight:700}
-#more{display:block;margin:18px auto;padding:12px 30px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gold);color:#14100a;padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.show{opacity:1}
-.empty{color:var(--mut);text-align:center;padding:40px}
-@media(max-width:520px){#grid{grid-template-columns:1fr 1fr;gap:9px}main{padding:9px}}
+body{background:radial-gradient(900px 400px at 50% -100px,#2a2213,var(--bg) 70%) no-repeat,var(--bg);color:var(--txt);font-family:"Segoe UI",Heebo,Arial,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:auto;padding:14px 14px 40px}
+h1{font-size:20px;color:var(--gold2);text-align:center;padding:4px 0 12px}
+button,a.btn{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#1d1c1f;color:var(--txt);border-radius:12px;padding:12px 8px;font-size:14px;text-align:center;text-decoration:none;display:block}
+button:disabled{opacity:.55;cursor:default}
+.tabs-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#151518;border:1px solid #2a2824;border-radius:14px;padding:4px;margin-bottom:12px}.tabs-nav a{text-align:center;padding:10px;border-radius:10px;color:#9a958a;text-decoration:none;font-size:15px;font-weight:700}.tabs-nav a.on{background:#c9a45c;color:#14100a}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#tabs button{background:var(--card);padding:8px 10px;display:flex;align-items:center;gap:8px;text-align:right;min-width:0;min-height:50px}
+#tabs .n{flex:none;min-width:40px;text-align:center;font-size:22px;font-weight:700;color:var(--gold2)}
+#tabs .l{font-size:13px;line-height:1.25}
+#tabs .on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+h2{font-size:13px;color:var(--mut);font-weight:600;margin:18px 2px 8px;letter-spacing:.5px}
+#next{background:var(--card);border:1px solid var(--gold);border-radius:18px;overflow:hidden}
+.pv{position:relative;background:#000;height:min(44vh,420px);display:flex;align-items:center;justify-content:center}
+.pv img{max-width:100%;max-height:100%;display:block}
+.nm{padding:10px 12px 0;font-size:13px;color:var(--mut);unicode-bidi:plaintext;text-align:center}
+.acts{padding:10px 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wide{grid-column:1/-1}
+.gold{background:linear-gradient(180deg,var(--gold2),var(--gold))!important;border:0!important;color:#14100a!important;font-weight:700;font-size:17px!important;padding:15px 8px!important}
+.mark{border-color:var(--gold)!important;color:var(--gold2)!important;font-weight:700;font-size:16px!important}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;aspect-ratio:4/5;padding:0}
+.it img{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.it.done img,.it.done .ph{opacity:.3}
+.ph{display:flex;align-items:center;justify-content:center;height:100%;padding:8px;font-size:12px;line-height:1.4;color:var(--mut);unicode-bidi:plaintext;overflow:hidden;background:linear-gradient(160deg,#1a1710,#0d0d0f)}
+.pv.none{height:150px;flex-direction:column;gap:10px;color:var(--mut);font-size:13px;background:linear-gradient(160deg,#1a1710,#0d0d0f)}.pv.none .ico{font-size:34px;color:var(--gold2)}
+.tag{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:var(--gold);color:#14100a;border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px;white-space:nowrap}
+#seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 10px}
+#seg .on{background:var(--gold);color:#14100a;border-color:var(--gold);font-weight:700}
+#more{width:100%;margin-top:12px}
+#old{width:100%;margin-top:10px;color:var(--mut);background:none}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:14px;right:14px;max-width:430px;margin:auto;background:var(--gold);color:#14100a;padding:12px 16px;border-radius:14px;font-weight:700;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:9}
+#toast button{background:#14100a;color:var(--gold2);border:0;padding:7px 14px}
+[hidden]{display:none!important}
+.empty{color:var(--mut);text-align:center;padding:30px;grid-column:1/-1}
 </style>
 </head>
 <body>
-<header>
-<h1>ספריית התוכן <small id="sum"></small></h1>
-<input id="q" type="search" placeholder="חיפוש לפי שם…">
-<nav id="chips"></nav>
-</header>
-<main><div id="grid"></div><button id="more" class="chip" hidden>עוד פריטים</button></main>
-<div id="toast">הקישור הועתק</div>
+<main>
+<nav class="tabs-nav"><a href="index.html" class="on">לפרסום</a><a href="library.html">הספרייה</a></nav>
+<h1>מה מפרסמים עכשיו</h1>
+<div id="tabs"></div>
+<h2 id="nh">הבא לפרסום</h2>
+<div id="next"></div>
+<div id="seg"></div>
+<div id="list"></div>
+<button id="more" hidden>עוד</button>
+<button id="old" hidden></button>
+</main>
+<div id="toast"><span></span><button>ביטול</button></div>
 <script>
-const CATS={daily:"מוטיבציה יומית",motivation:"משפטי מוטיבציה",regular:"אנשים רגילים",riddles:"חידות",gilui:"גילוי הקסם",reels:"סרטוני קסמים לרשתות",others:"קסמים של אחרים",shorts:"תוכן ליוטיוב ורשתות",photos:"צילומי מוטיבציה",drafts:"סבבים ישנים"};
-let ITEMS=[];
-let cat="all",q="",limit=40;
+const CATS={motivation:"משפטי מוטיבציה",daily:"מוטיבציה יומית",regular:"אנשים רגילים",riddles:"חידות",gilui:"גילוי הקסם",reels:"סרטוני קסמים לרשתות",others:"קסמים של אחרים",shorts:"תוכן ליוטיוב ורשתות",photos:"צילומי מוטיבציה",drafts:"סבבים ישנים"};
+let ITEMS=[],PUB={},skip={},cat="motivation",view="free",limit=12,ready={};
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const link=(x,c,href)=>{const a=el("a",c,x);a.href=href;a.target="_blank";a.rel="noopener";return a};
+const btn=(x,c,fn)=>{const b=el("button",c,x);b.onclick=fn;return b};
+const thumb=(i,w)=>"https://lh3.googleusercontent.com/d/"+i.id+"=w"+w;
+const clean=n=>n.replace(/\.[a-z0-9]+$/i,"");
+const open_=i=>"https://drive.google.com/file/d/"+i.id+"/view";
+const dl=i=>"https://drive.usercontent.google.com/download?id="+i.id+"&export=download&confirm=t";
+function save(){try{localStorage.setItem("pub",JSON.stringify(PUB))}catch(e){toast("הדפדפן לא שומר את הסימון")}}
+const all=()=>ITEMS.filter(i=>i.c===cat);
+const free=()=>all().filter(i=>!PUB[i.id]);
 
-const Q=[];let run=0;
-function pump(){while(run<4&&Q.length){const im=Q.shift();run++;load(im,im._tr||0)}}
-function load(im,tr){const u="https://drive.google.com/thumbnail?id="+im.dataset.id+"&sz=w400"+(tr?"&r="+tr:"");
- const t=new Image();
- t.onload=()=>{im.src=u;run--;pump()};
- t.onerror=()=>{run--;if(tr<3){setTimeout(()=>{Q.push(im);pump()},1500*(tr+1));im._tr=tr+1;}else im._ph();pump()};
- t.src=u}
-const io2=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){io2.unobserve(e.target);e.target._tr=0;Q.push(e.target);pump()}})},{rootMargin:"300px"});
-function chips(){const n=$("chips");n.textContent="";
- [["all","הכל",ITEMS.length],...Object.entries(CATS).map(([k,v])=>[k,v,ITEMS.filter(i=>i.c===k).length])].forEach(([k,v,c])=>{
-  const b=el("button","chip"+(k===cat?" on":""),v);b.append(el("b",null,c));b.onclick=()=>{cat=k;limit=40;chips();draw()};n.append(b)})}
-function draw(){const g=$("grid");g.textContent="";
- const list=ITEMS.filter(i=>(cat==="all"||i.c===cat)&&i.n.toLowerCase().includes(q));
- $("sum").textContent=list.length+" פריטים";
- list.slice(0,limit).forEach(i=>{
-  const view="https://drive.google.com/file/d/"+i.id+"/view",d=el("div","item");
-  const th=link("","th",view);
-  const ph=()=>{th.textContent="";th.classList.add("nt");th.append(el("span","ico",i.v?"▶":"🖼"),el("span","nm",i.n.replace(/\.[a-z0-9]+$/i,"")));};
-  if(i.t){const im=el("img");im.alt="";im.dataset.id=i.id;th.append(im);if(i.v)th.append(el("span","play"));im._ph=ph;io2.observe(im)}else ph();
-  const bt=el("div","btns"),cp=el("button",null,"העתק קישור");
-  cp.onclick=()=>copy(view);
-  bt.append(link("פתח","main",view),link("הורד",null,"https://drive.google.com/uc?export=download&id="+i.id),cp);
-  d.append(th,el("div","meta",i.n.replace(/\.(png|jpe?g|mp4|mov)$/i,"")),el("div","date",CATS[i.c]+" · "+i.d.split("-").reverse().join(".")),bt);g.append(d)});
- if(!list.length)g.append(el("div","empty","לא נמצאו פריטים"));
- $("more").hidden=list.length<=limit}
-function copy(t){const done=()=>{$("toast").className="show";setTimeout(()=>$("toast").className="",1400)};
- const old=()=>{const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();done()};
- navigator.clipboard?navigator.clipboard.writeText(t).then(done,old):old()}
-$("q").oninput=e=>{q=e.target.value.trim().toLowerCase();limit=40;draw()};
-$("more").onclick=()=>{limit+=40;draw()};
+let tm,undo;
+function toast(t,u){const b=$("toast");b.firstChild.textContent=t;undo=u;b.lastChild.hidden=!u;b.style.display="flex";clearTimeout(tm);tm=setTimeout(()=>b.style.display="none",6000)}
+$("toast").lastChild.onclick=()=>{if(undo)undo();$("toast").style.display="none"};
+
+function mark(list){const t=Date.now();list.forEach(i=>PUB[i.id]=t);save();render();
+ toast(list.length>1?list.length+" סומנו כפורסמו":"סומן כפורסם",()=>{list.forEach(i=>delete PUB[i.id]);save();render()})}
+function unmark(i){delete PUB[i.id];delete skip[i.id];save();render();toast("הוחזר לזמינים")}
+
+// התמונה נטענת מראש, כדי שלחיצה אחת תפתח מיד את חלון השיתוף של האייפון.
+// סרטונים: גוגל חוסם לדף לקרוא אותם, לכן הם בהורדה ישירה ולא בשיתוף מהדף.
+function prepare(i){
+ if(ready[i.id])return ready[i.id];
+ const r=ready[i.id]={file:null,err:false,on:null};
+ (async()=>{try{
+  const res=await fetch("https://lh3.googleusercontent.com/d/"+i.id+"=s0",{referrerPolicy:"no-referrer"});if(!res.ok)throw 0;
+  const bl=await res.blob();if(!bl.type.startsWith("image/"))throw 0;
+  r.file=new File([bl],"yair-"+i.id.slice(0,8)+(bl.type==="image/png"?".png":".jpg"),{type:bl.type});
+ }catch(e){r.err=true}r.on&&r.on()})();
+ return r}
+function saveFile(f){const a=el("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+
+function tabs(){const n=$("tabs");n.textContent="";
+ Object.entries(CATS).forEach(([k,v])=>{const l=ITEMS.filter(i=>i.c===k),f=l.filter(i=>!PUB[i.id]).length;
+  const b=btn("",k===cat?"on":"",()=>{cat=k;limit=12;view="free";try{localStorage.setItem("cat",k)}catch(e){}render();$("nh").scrollIntoView({behavior:"smooth"})});
+  b.title=f+" זמינים מתוך "+l.length;b.append(el("span","n",f),el("span","l",v));n.append(b)})
+ $("nh").textContent="הבא לפרסום · "+CATS[cat]}
+function next(){const box=$("next");box.textContent="";
+ const f=free();let i=f.find(x=>!skip[x.id]);
+ if(!i&&f.length){skip={};i=f[0]}
+ if(!i){box.append(el("div","empty","הכול פורסם בקטגוריה הזו"));return}
+ const pv=el("div","pv");
+ const none=()=>{pv.textContent="";pv.className="pv none";pv.append(el("span","ico",i.v?"▶":"🖼"),el("span",null,"אין תצוגה מקדימה. פתח בדרייב כדי לראות"))};
+ if(i.t){const im=el("img");im.alt="";im.referrerPolicy="no-referrer";im.src=thumb(i,800);im.onerror=none;pv.append(im)}else none();
+ const a=el("div","acts");let share;
+ if(!i.t){share=el("a","btn wide gold","פתח בדרייב");share.href=open_(i);share.target="_blank";share.rel="noopener"}
+ else if(i.v){share=el("a","btn wide gold","הורד את הסרטון");share.href=dl(i);share.target="_blank";share.rel="noopener"}
+ else{share=btn("","wide gold");const r=prepare(i);
+  const can=f=>navigator.canShare&&navigator.canShare({files:[f]});
+  const state=()=>{
+   if(r.err){share.disabled=false;share.textContent="פתח בדרייב";share.onclick=()=>window.open(open_(i),"_blank")}
+   else if(!r.file){share.disabled=true;share.textContent="מכין את התמונה…"}
+   else if(can(r.file)){share.disabled=false;share.textContent="שתף לסטטוס";share.onclick=()=>navigator.share({files:[r.file]}).then(()=>toast("אחרי שעלה: סמן כפורסם")).catch(e=>{if(e.name!=="AbortError")saveFile(r.file)})}
+   else{share.disabled=false;share.textContent="הורד למכשיר";share.onclick=()=>saveFile(r.file)}};
+  r.on=state;state()}
+ const o=el("a","btn","פתח בדרייב");o.href=open_(i);o.target="_blank";o.rel="noopener";
+ const sk=btn("דלג בינתיים",i.t?"":"wide",()=>{skip[i.id]=1;render()});
+ a.append(share,btn("✓ סמן כפורסם","wide mark",()=>mark([i])));if(i.t)a.append(o);a.append(sk);
+ box.append(pv,el("div","nm",clean(i.n)),a)}
+function list(){const s=$("seg");s.textContent="";
+ const f=free(),d=all().filter(i=>PUB[i.id]).sort((a,b)=>PUB[b.id]-PUB[a.id]);
+ [["free","זמינים",f.length],["done","פורסמו",d.length]].forEach(([k,v,n])=>s.append(btn(v+" ("+n+")",k===view?"on":"",()=>{view=k;limit=12;list()})));
+ const g=$("list"),l=view==="free"?f:d;g.textContent="";
+ l.slice(0,limit).forEach(i=>{
+  const b=btn("","it"+(view==="done"?" done":""),()=>{
+   if(view==="done"){if(confirm("להחזיר לזמינים?"))unmark(i)}
+   else{const x=free();x.forEach(y=>delete skip[y.id]);for(const y of x){if(y.id===i.id)break;skip[y.id]=1}render();scrollTo({top:$("next").offsetTop-40,behavior:"smooth"})}});
+  const ph=()=>el("span","ph",clean(i.n));
+  if(i.t){const im=el("img");im.loading="lazy";im.referrerPolicy="no-referrer";im.alt=clean(i.n);im.onerror=()=>im.replaceWith(ph());im.src=thumb(i,300);b.append(im)}else b.append(ph());
+  if(view==="done")b.append(el("span","tag",new Date(PUB[i.id]).toLocaleDateString("he-IL")));
+  else if(i.v&&i.t)b.append(el("span","tag","סרטון"));g.append(b)});
+ if(!l.length)g.append(el("div","empty",view==="free"?"אין זמינים":"עוד לא סומן כלום"));
+ $("more").hidden=l.length<=limit;
+ const cur=free().find(x=>!skip[x.id]),before=cur?free().indexOf(cur):0,o=$("old");
+ o.hidden=!(view==="free"&&before>0);
+ o.textContent="את "+before+" הישנים שלפני הפריט הנוכחי כבר פרסמתי";
+ o.onclick=()=>{const x=free().slice(0,before);if(confirm("לסמן "+x.length+" פריטים כפורסמו?"))mark(x)}}
+function render(){tabs();next();list()}
+$("more").onclick=()=>{limit+=24;list()};
 async function boot(){
- const g=$("grid");
  try{
+  // המפתח נשאר בכתובת בכוונה, כדי ש"הוסף למסך הבית" יעבוד
   let k=(location.hash.match(/k=([\w-]+)/)||[])[1];
-  try{if(k)localStorage.setItem("lk",k);else k=localStorage.getItem("lk")}catch(e){}
+  try{if(k)localStorage.setItem("lk",k);else k=localStorage.getItem("lk");PUB=JSON.parse(localStorage.getItem("pub")||"{}")}catch(e){}
   if(!k)throw 0;
-  if(location.hash)history.replaceState(null,"",location.pathname);
   const b=Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
   const raw=Uint8Array.from(atob(await (await fetch("data.enc?v="+Date.now())).text()),c=>c.charCodeAt(0));
   const key=await crypto.subtle.importKey("raw",b,"AES-GCM",false,["decrypt"]);
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));
-  ITEMS=JSON.parse(new TextDecoder().decode(pt));
-  chips();draw();
-  new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$("more").hidden){limit+=40;draw()}},{rootMargin:"600px"}).observe($("more"));
- }catch(e){g.append(el("div","empty","הקישור לא תקין. יש לפתוח את הקישור המלא שנשלח."))}
+  // הסדר: הישן קודם, ובאותו תאריך לפי שם
+  // בחידות השם הוא "חידה 3 · סבב 2", ולכן ממיינים קודם לפי סבב
+  const ord=i=>i.c==="riddles"?i.n.replace(/^חידה (\d+) · סבב (\d+)$/,"$2-$1"):i.n;
+  ITEMS=JSON.parse(new TextDecoder().decode(pt)).filter(i=>CATS[i.c]).sort((a,b)=>a.d.localeCompare(b.d)||ord(a).localeCompare(ord(b),"he",{numeric:true}));
+  try{const c=localStorage.getItem("cat");if(CATS[c])cat=c}catch(e){}
+  render();
+ }catch(e){$("next").textContent="";$("next").append(el("div","empty","הקישור לא תקין. יש לפתוח את הקישור המלא שנשלח."))}
 }
+document.querySelectorAll(".tabs-nav a").forEach(a=>a.addEventListener("click",()=>{a.href=a.getAttribute("href").split("#")[0]+location.hash}));
 boot();
 </script>
 </body>
