@@ -62,6 +62,10 @@ h1{font-size:20px;color:var(--gold2);text-align:center;padding:2px 0 10px}
 .stp{display:grid;grid-template-columns:1fr auto 84px auto;gap:6px;align-items:center;margin-top:9px;font-size:13px;color:var(--mut)}
 .stp input{width:100%;background:#101012;border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:16px;padding:9px 4px;text-align:center;font-family:inherit}
 .stp button{padding:8px 13px}.sb{color:var(--gold2)}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.gi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}.gi img{width:100%;border-radius:8px;display:block;background:#000;min-height:120px}.gi p{font-size:13px;color:var(--gold2);text-align:center;margin:6px 0 0}
+.gi .acts{grid-template-columns:1fr 1fr;margin-top:8px}.gi button{padding:9px 4px;font-size:13px}
+.dec{border-top:1px solid #2a2418;padding:9px 0}.dec:first-of-type{border-top:0}.dec b{font-size:14px;color:var(--txt)}.dec p{font-size:13px;color:var(--mut);margin-top:3px}.dec .dw{color:var(--gold2)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -77,6 +81,8 @@ h1{font-size:20px;color:var(--gold2);text-align:center;padding:2px 0 10px}
 <script>
 const SECS=[["week","השבוע עושים"],["prod","מוצרים ורעיונות"],["offers","הגדלת הסל"],["funnel","משפך חודשי"],["part","שותפים"],["mil","הדרך למיליון"]];
 const ST={idea:"רעיון",building:"בבנייה",live:"חי"},KIND={email:"מייל",status:"סטטוס",message:"וואטסאפ",script:"תסריט",objection:"התנגדות",page:"דף"},OT={bump:"תוספת בדף התשלום",post:"הצעה אחרי הרכישה",low:"הצעה זולה",sub:"מנוי"};
+let KEYP=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function gimg(n){const raw=new Uint8Array(await (await fetch("gimg/"+n+"?v="+Date.now())).arrayBuffer());return new Blob([await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},await KEYP,raw.slice(12))],{type:"image/jpeg"})}
 let G=null,sec="week",pf="all",ff="all";
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -127,6 +133,12 @@ function offers(b){
 function funnel(b){
  const F=G.funnel||{};
  if((F.waiting||[]).length){const c=el("div","card wait");c.append(el("h3",null,"⏳ מחכה ליאיר"));const u=el("ol","wl");F.waiting.forEach(w=>u.append(el("li",null,w)));c.append(u);b.append(c)}
+
+ if((G.funnel_images||[]).length){b.append(el("div","sub","תמונות מוכנות לסטטוס"));const g=el("div","gal");
+  G.funnel_images.forEach(im=>{const c=el("div","gi"),i=el("img");i.alt=im.title;c.append(i,el("p",null,im.title));let bl=null;
+   gimg(im.file).then(x=>{bl=x;i.src=URL.createObjectURL(x)}).catch(()=>{});
+   const a=el("div","acts");a.append(btn("הורד","",()=>{if(!bl)return;const l=el("a");l.href=URL.createObjectURL(bl);l.download="yair-"+im.code+".jpg";document.body.append(l);l.click();l.remove()}),
+    btn("שתף","copy",()=>{if(!bl)return;const f=new File([bl],"yair-"+im.code+".jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast("השיתוף לא נתמך כאן, אפשר להוריד")}));c.append(a);g.append(c)});b.append(g)}
  b.append(el("div","sub","מחזור "+(F.cycle||"")));
  (F.phases||[]).forEach(p=>{const a=days(p.from),z=days(p.to),now=a<=0&&z>=0,r=el("div","ph"+(now?" now":""));
   const t=el("div","t",p.name);t.append(el("small",null,now?"קורה עכשיו":a>0?"בעוד "+a+" ימים":"עבר"));if(p.note)t.append(el("small",null,p.note));
@@ -177,7 +189,17 @@ function mil(b){
  else b.append(el("div","empty","השלבים יופיעו כשתוכנית.md תגיע"))}
 
 function part(b){
- const P=G.partners||[],sales=P.reduce((s,p)=>s+(+p.sales||0),0),due=P.reduce((s,p)=>s+(+p.commission||0),0);
+
+ const X=G.partner_extra||{};
+ if((X.decisions||[]).length){const c=el("div","card wait");c.append(el("h3",null,"⏳ החלטות שמחכות ליאיר"));
+  X.decisions.forEach(d=>{const r=el("div","dec");const h=el("b",null,d.n+". "+d.title);r.append(h,el("p",null,"המלצה: "+d.rec),el("p","dw","מתי: "+d.when));c.append(r)});
+  if((X.tomorrow||[]).length){c.append(el("div","sub","מה עושים מחר"));const u=el("ol","wl");X.tomorrow.forEach(w=>u.append(el("li",null,w)));c.append(u)}b.append(c)}
+ if((X.outreach||[]).length){b.append(el("div","sub","הודעות פנייה לחברים"));
+  X.outreach.forEach(i=>{const c=el("div","card"+(i.ready===false?" waitc":"")),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,i.title),el("span","pill "+(i.ready===false?"building":"live"),i.ready===false?"למלא":"מוכן"));c.append(r);
+   if((i.missing||[]).length)c.append(el("div","miss","למלא: "+i.missing.join(" · ")));
+   const pre=el("div","pre",i.text);c.append(pre);const a=el("div","acts");
+   a.append(btn("הצג הכל","ghost",e=>{pre.classList.toggle("open");e.target.textContent=pre.classList.contains("open")?"הסתר":"הצג הכל"}),btn("העתק","copy",()=>copy(i.text)));c.append(a);b.append(c)})}
+ b.append(el("div","sub","השותפים")); const P=G.partners||[],sales=P.reduce((s,p)=>s+(+p.sales||0),0),due=P.reduce((s,p)=>s+(+p.commission||0),0);
  const s=el("div","sum");[[P.length,"שותפים"],[sales,"מכירות"],[money(due),"עמלות"]].forEach(([n,l])=>{const d=el("div",null,l);d.prepend(el("b",null,n));s.append(d)});b.append(s);
  P.forEach(p=>{const c=el("div","card"),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,p.name),el("span","pill "+(p.status==="active"||p.status==="פעיל"?"live":"idea"),p.status_label||p.status||"—"));c.append(r);
   const kv=el("div","kv");[["קוד",p.code],["מכירות",p.sales],["עמלה",money(p.commission)],["אחוז עמלה",p.rate!=null?p.rate+"%":"—"]].forEach(([k,v])=>{const d=el("div",null,k);d.append(el("b",null,v==null?"—":String(v)));kv.append(d)});c.append(kv);
@@ -198,7 +220,7 @@ async function boot(){
   if(!k)throw 0;
   const bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
   const raw=bin(await (await fetch("growth.enc?v="+Date.now())).text());
-  const key=await crypto.subtle.importKey("raw",bin(k.replace(/-/g,"+").replace(/_/g,"/")),"AES-GCM",false,["decrypt"]);
+  const key=await crypto.subtle.importKey("raw",bin(k.replace(/-/g,"+").replace(/_/g,"/")),"AES-GCM",false,["decrypt"]);KEYP=Promise.resolve(key);
   G=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12))));
   try{const s=localStorage.getItem("gs");if(s&&SECS.some(x=>x[0]===JSON.parse(s)))sec=JSON.parse(s)}catch(e){}
   render();
