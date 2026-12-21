@@ -34,7 +34,7 @@ main{padding:14px;max-width:1300px;margin:auto}
 #more{display:block;margin:18px auto;padding:12px 30px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gold);color:#14100a;padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
-.tabs-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#151518;border:1px solid #2a2824;border-radius:14px;padding:4px;margin-bottom:10px}.tabs-nav a{text-align:center;padding:10px;border-radius:10px;color:#9a958a;text-decoration:none;font-size:15px;font-weight:700}.tabs-nav a.on{background:#c9a45c;color:#14100a}
+.tabs-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#151518;border:1px solid #2a2824;border-radius:14px;padding:4px;margin-bottom:10px}.tabs-nav a{text-align:center;padding:10px 4px;white-space:nowrap;border-radius:10px;color:#9a958a;text-decoration:none;font-size:15px;font-weight:700}.tabs-nav a.on{background:#c9a45c;color:#14100a}
 .pub{position:absolute;top:8px;right:8px;background:var(--gold);color:#14100a;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
 .empty{color:var(--mut);text-align:center;padding:40px}
 @media(max-width:520px){#grid{grid-template-columns:1fr 1fr;gap:9px}main{padding:9px}}
@@ -42,7 +42,7 @@ main{padding:14px;max-width:1300px;margin:auto}
 </head>
 <body>
 <header>
-<nav class="tabs-nav"><a href="index.html">לפרסום</a><a href="library.html" class="on">הספרייה</a></nav>
+<nav class="tabs-nav"><a href="index.html">לפרסום</a><a href="library.html" class="on">הספרייה</a><a href="growth.html">💰 צמיחה</a></nav>
 <h1>ספריית התוכן <small id="sum"></small></h1>
 <input id="q" type="search" placeholder="חיפוש לפי שם…">
 <nav id="chips"></nav>
