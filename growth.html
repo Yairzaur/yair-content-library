@@ -57,6 +57,11 @@ h1{font-size:20px;color:var(--gold2);text-align:center;padding:2px 0 10px}
 .wl{margin:8px 18px 0 0;font-size:13.5px;line-height:1.6;color:#d8d3c6}.wl li{margin-bottom:6px}
 .waitc{border-color:#4a3d1f}.miss{font-size:12px;color:var(--gold2);background:#2a2213;border-radius:8px;padding:6px 10px;margin-top:8px;line-height:1.5}
 .day{border-top:1px solid #222;padding:9px 0}.day .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.day p{font-size:13px;margin-top:3px}
+.bigsum{font-size:30px;font-weight:700;color:var(--gold2);margin:2px 0 6px}
+.bar{height:6px;background:#222;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.stp{display:grid;grid-template-columns:1fr auto 84px auto;gap:6px;align-items:center;margin-top:9px;font-size:13px;color:var(--mut)}
+.stp input{width:100%;background:#101012;border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:16px;padding:9px 4px;text-align:center;font-family:inherit}
+.stp button{padding:8px 13px}.sb{color:var(--gold2)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,7 +75,7 @@ h1{font-size:20px;color:var(--gold2);text-align:center;padding:2px 0 10px}
 </main>
 <div id="toast"></div>
 <script>
-const SECS=[["week","השבוע עושים"],["prod","מוצרים ורעיונות"],["offers","הגדלת הסל"],["funnel","משפך חודשי"],["part","שותפים"]];
+const SECS=[["week","השבוע עושים"],["prod","מוצרים ורעיונות"],["offers","הגדלת הסל"],["funnel","משפך חודשי"],["part","שותפים"],["mil","הדרך למיליון"]];
 const ST={idea:"רעיון",building:"בבנייה",live:"חי"},KIND={email:"מייל",status:"סטטוס",message:"וואטסאפ",script:"תסריט",objection:"התנגדות",page:"דף"},OT={bump:"תוספת בדף התשלום",post:"הצעה אחרי הרכישה",low:"הצעה זולה",sub:"מנוי"};
 let G=null,sec="week",pf="all",ff="all";
 const $=id=>document.getElementById(id);
@@ -146,6 +151,31 @@ function funnel(b){
   c.append(a);b.append(c)});
  if(!items.length)b.append(el("div","empty","אין עדיין חומרים למשפך"))}
 
+
+function mil(b){
+ const M=G.million||{engines:[],stages:[],target:1000000},ov=ls("gm",{});
+ const val=(e,k)=>ov[e.id]&&ov[e.id][k]!=null?ov[e.id][k]:e[k];
+ const sum=()=>M.engines.reduce((s,e)=>s+(+val(e,"qty")||0)*(+val(e,"price")||0),0);
+ if(M.demo){const d=el("div","demo","מחכה ל-model.json של התוכנית. אלה מנועים לדוגמה.");b.append(d)}
+ const top=el("div","card wait"),need=Math.round(M.target/12);
+ top.append(el("p",null,"סכום חודשי"));const big=el("div","bigsum");top.append(big);
+ const sub=el("p");top.append(sub);const bar=el("div","bar");const fill=el("i");bar.append(fill);top.append(bar);b.append(top);
+ const upd=()=>{const m=sum();big.textContent=money(m);sub.textContent="בשנה: "+money(m*12)+" · יעד "+money(M.target)+" = "+money(need)+" לחודש";fill.style.width=Math.min(100,m*12/M.target*100)+"%"};
+ M.engines.forEach(e=>{const c=el("div","card"),sb=el("b","sb");c.append(el("h3",null,e.name));if(e.note)c.append(el("p",null,e.note));
+  const mk=(lab,k,step)=>{const w=el("div","stp"),inp=el("input");inp.type="number";inp.inputMode="decimal";inp.value=val(e,k);
+   const set=v=>{v=Math.max(0,v);inp.value=v;const o=ls("gm",{});(o[e.id]=o[e.id]||{})[k]=v;put("gm",o);ov[e.id]=o[e.id];sb.textContent=money((+val(e,"qty")||0)*(+val(e,"price")||0));upd()};
+   inp.oninput=()=>set(+inp.value||0);w.append(el("span",null,lab),btn("−","",()=>set((+inp.value||0)-step)),inp,btn("+","",()=>set((+inp.value||0)+step)));return w};
+  c.append(mk(e.unit||"כמות","qty",1),mk("מחיר ליחידה (₪)","price",k=>k));
+  c.lastChild.querySelectorAll("button").forEach((x,i)=>x.onclick=()=>{const inp=c.lastChild.querySelector("input"),st=Math.max(10,Math.round((+inp.value||0)*0.1/10)*10);inp.value=Math.max(0,(+inp.value||0)+(i?st:-st));inp.oninput()});
+  const r=el("div","row");sb.textContent=money((+val(e,"qty")||0)*(+val(e,"price")||0));r.append(el("span",null,"סה״כ לחודש"),sb);c.append(r);b.append(c)});
+ upd();
+ b.append(btn("אפס לברירת המחדל","ghost",()=>{put("gm",{});render()}));
+ if((M.stages||[]).length){b.append(el("div","sub","שלבים"));const done=ls("gmd",{});
+  M.stages.forEach((st,si)=>{const c=el("div","card"),h=el("h3");h.append(el("span","num",si+1),st.title);c.append(h);if(st.why)c.append(el("p",null,st.why));
+   if((st.steps||[]).length){const u=el("ul","steps");st.steps.forEach((x,xi)=>{const k=si+"_"+xi,li=el("li",done[k]?"d":"");li.append(el("i",null,done[k]?"✓":""),el("span",null,x));li.onclick=()=>{const d=ls("gmd",{});d[k]?delete d[k]:d[k]=1;put("gmd",d);render()};u.append(li)});c.append(u)}
+   else if(st.text)c.append(el("div","pre open",st.text));b.append(c)})}
+ else b.append(el("div","empty","השלבים יופיעו כשתוכנית.md תגיע"))}
+
 function part(b){
  const P=G.partners||[],sales=P.reduce((s,p)=>s+(+p.sales||0),0),due=P.reduce((s,p)=>s+(+p.commission||0),0);
  const s=el("div","sum");[[P.length,"שותפים"],[sales,"מכירות"],[money(due),"עמלות"]].forEach(([n,l])=>{const d=el("div",null,l);d.prepend(el("b",null,n));s.append(d)});b.append(s);
@@ -160,7 +190,7 @@ function part(b){
 
 function render(){
  const s=$("sec");s.textContent="";SECS.forEach(([k,v])=>s.append(btn(v,k===sec?"on":"",()=>{sec=k;put("gs",k);render();scrollTo(0,0)})));
- const b=$("body");b.textContent="";({week,prod,offers,funnel,part})[sec](b);$("demo").hidden=!G.demo}
+ const b=$("body");b.textContent="";({week,prod,offers,funnel,part,mil})[sec](b);$("demo").hidden=!G.demo}
 async function boot(){
  try{
   let k=(location.hash.match(/k=([\w-]+)/)||[])[1];
