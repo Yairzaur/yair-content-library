@@ -147,7 +147,7 @@ function funnel(b){
  (G.funnel_images||[]).forEach(gr=>{b.append(el("div","sub","תמונות · "+gr.title+" · "+gr.sub+" · קריאה לפעולה: "+gr.cta));const g=el("div","gal");
   gr.items.forEach(im=>{const c=el("div","gi"),i=el("img");i.alt=im.title;i.loading="lazy";c.append(i,el("p",null,im.title));let bl=null;
    gimg(im.file).then(x=>{bl=x;i.src=URL.createObjectURL(x)}).catch(()=>{});
-   const a=el("div","acts");a.append(btn("הורד","",()=>{if(!bl)return;const l=el("a");l.href=URL.createObjectURL(bl);l.download="yair-"+im.code+".jpg";document.body.append(l);l.click();l.remove()}),
+   const a=el("div","acts");a.append(btn("הורד","",()=>{if(!bl)return;const l=el("a");l.href=URL.createObjectURL(bl);l.download="yair-"+(im.fn||im.code)+".jpg";document.body.append(l);l.click();l.remove()}),
     btn("שתף","copy",()=>{if(!bl)return;const f=new File([bl],"yair-"+im.code+".jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast("השיתוף לא נתמך כאן, אפשר להוריד")}));c.append(a);g.append(c)});b.append(g)});
  b.append(el("div","sub","מחזור "+(F.cycle||"")));
  (F.phases||[]).forEach(p=>{const a=days(p.from),z=days(p.to),now=a<=0&&z>=0,r=el("div","ph"+(now?" now":""));
@@ -210,6 +210,7 @@ function milRich(b,M){
  b.append(el("div","dw","* הערכה שלנו, לא נתון מאומת"));
  b.append(btn("אפס לברירת המחדל","ghost",()=>{put("gm2",{});render()}));
  if(M.sens.length){b.append(el("div","sub","מה אם משהו לא הולך כמתוכנן"));const c=el("div","card");M.sens.forEach((x,i)=>{const r=el("div","row");r.style.marginTop=i?"8px":"0";r.append(el("span",null,x.case),el("b",null,money(x.revenue)));c.append(r)});b.append(c)}
+ if((G.move_docs||[]).length){b.append(el("div","sub","מהלך ראשון · החומרים"));G.move_docs.forEach(d=>b.append(docView(d,false)))}
  const D=M.decision;if(D&&D.first){b.append(el("div","sub","מה עושים קודם"));const c=el("div","card");
   [["קודם",D.first],["במקביל",D.parallel],["אחר כך",D.second],["ממשיכים כמו היום",(D.keep||[]).join(" · ")],["אחר כך, לא עכשיו",(D.later||[]).join(" · ")]].forEach(([k,v])=>{if(!v)return;const r=el("div","row");r.append(el("span",null,k),el("b",null,v));c.append(r)});
   if(D.weakest)c.append(el("p","dw","ההנחה הכי חלשה: "+D.weakest));b.append(c)}
