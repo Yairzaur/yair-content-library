@@ -99,6 +99,7 @@ const days=s=>Math.round((new Date(s+"T00:00:00")-new Date(new Date().toDateStri
 const money=n=>typeof n==="number"?n.toLocaleString("he-IL")+" ₪":(n||"—");
 
 function docView(d,open){const c=el("div","card"+(open?" wait":"")),h=el("h3",null,d.title);c.append(h);
+ if(d.alert){const w=el("div","pre open",d.alert);w.style.cssText="border:2px solid var(--gold);background:rgba(212,175,55,.12);font-weight:700;padding:10px;margin:8px 0";c.append(w)}
  const body=el("div","doc");body.style.display=open?"block":"none";
  d.blocks.forEach(x=>{if(x.t==="h")body.append(el("div","sub",x.x));else if(x.t==="q"){const q=el("div","pre open",x.x);q.style.cssText="border-right:3px solid var(--gold);padding:8px 10px;margin:6px 0";body.append(q)}
   else if(x.t==="row"){const r=el("div","row");r.append(el("span",null,x.k),el("b",null,x.v));body.append(r)}
@@ -108,7 +109,7 @@ function docView(d,open){const c=el("div","card"+(open?" wait":"")),h=el("h3",nu
  a.append(btn("העתק","copy",()=>copy(d.text)));c.append(a);return c}
 
 function week(b){
- (G.pinned||[]).forEach(d=>{b.append(el("div","sub","📌 מחר"));b.append(docView(d,true))});
+ (G.pinned||[]).forEach(d=>{b.append(el("div","sub","📌 היום"));b.append(docView(d,true))});
  const done=ls("gw",{});
  (G.week||[]).forEach((w,wi)=>{const c=el("div","card"),h=el("h3");h.append(el("span","num",wi+1),w.title);c.append(h);
   if(w.why)c.append(el("p",null,w.why));
