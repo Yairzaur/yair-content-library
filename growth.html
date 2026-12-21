@@ -117,9 +117,10 @@ function week(b){
    li.onclick=()=>{const d=ls("gw",{});d[k]?delete d[k]:d[k]=1;put("gw",d);render()};u.append(li)});
   c.append(u);
   const a=el("div","acts");a.append(btn("העתק את הצעדים","wide ghost",()=>copy(w.title+"\n"+(w.steps||[]).map((s,i)=>(i+1)+". "+s).join("\n"))));c.append(a);b.append(c)});
- if(!(G.week||[]).length)b.append(el("div","empty","אין עדיין משימות לשבוע"))}
+ if((G.locked||[]).includes("week"))lockedCard(b,"המשימות של השבוע");else if(!(G.week||[]).length)b.append(el("div","empty","אין עדיין משימות לשבוע"))}
 
 function prod(b){
+ if((G.locked||[]).includes("prod"))return lockedCard(b,"מוצרים ורעיונות");
  const ov=ls("gp",{}),list=(G.products||[]).map(p=>({...p,status:ov[p.id]||p.status||"idea"}));
  if((G.ladder||[]).length){b.append(el("div","sub","סולם המוצרים"));const c=el("div","card");
   G.ladder.forEach((l,i)=>{const r=el("div","row");r.style.marginTop=i?"8px":"0";r.append(el("span",null,(i+1)+". "+l.name),el("b",null,money(l.price)));c.append(r)});b.append(c)}
@@ -133,6 +134,7 @@ function prod(b){
  if(!l.length)b.append(el("div","empty","אין מוצרים בסטטוס הזה"))}
 
 function offers(b){
+ if((G.locked||[]).includes("offers"))return lockedCard(b,"הגדלת הסל");
  const g={};(G.offers||[]).forEach(o=>(g[o.type]=g[o.type]||[]).push(o));
  Object.keys(OT).concat(Object.keys(g).filter(k=>!OT[k])).forEach(k=>{if(!g[k])return;b.append(el("div","sub",OT[k]||k));
   g[k].forEach(o=>{const c=el("div","card"),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,o.title),el("b",null,o.price!=null?money(o.price):""));c.append(r);
@@ -217,7 +219,9 @@ function milRich(b,M){
   if(D.weakest)c.append(el("p","dw","ההנחה הכי חלשה: "+D.weakest));b.append(c)}
 }
 
+function lockedCard(b,what){const c=el("div","card wait");c.append(el("b",null,"⏳ מתעדכן"),el("p",null,what+" בתיקון. יתעדכן כאן כשיהיה מוכן."));b.append(c)}
 function mil(b){
+ if((G.million||{}).locked){lockedCard(b,"המחשבון והתוכנית");if((G.move_docs||[]).length){b.append(el("div","sub","מהלך ראשון · החומרים"));G.move_docs.forEach(d=>b.append(docView(d,false)))}return}
  if((G.million||{}).rich)return milRich(b,G.million);
  const M=G.million||{engines:[],stages:[],target:1000000},ov=ls("gm",{});
  const val=(e,k)=>ov[e.id]&&ov[e.id][k]!=null?ov[e.id][k]:e[k];
