@@ -164,7 +164,49 @@ function funnel(b){
  if(!items.length)b.append(el("div","empty","אין עדיין חומרים למשפך"))}
 
 
+function evalE(e,vals){const env={};e.inputs.forEach(i=>env[i.id]=+(vals[i.id]!=null?vals[i.id]:i.value)||0);
+ e.formulas.forEach(f=>{let r=0;try{if(/^[\w\s+\-*\/().]+$/.test(f.expr))r=Function(...Object.keys(env),"return ("+f.expr+")")(...Object.values(env));if(!isFinite(r))r=0}catch(x){r=0}env[f.id]=r});return env}
+function milRich(b,M){
+ const nf=n=>Math.round(n).toLocaleString("he-IL");
+ let si=+ls("gms",2);if(!M.stages[si])si=0;const st=M.stages[si],ov=ls("gm2",{});
+ const key=(eid,iid)=>si+"|"+eid+"|"+iid;
+ const valsOf=e=>{const o={};e.inputs.forEach(i=>{const k=key(e.id,i.id);o[i.id]=ov[k]!=null?ov[k]:((st.preset[e.id]||{})[i.id]!=null?st.preset[e.id][i.id]:i.value)});return o};
+ const w=el("div","card wait");w.append(el("p",null,M.meta.definition||""));if(M.meta.warning)w.append(el("p","dw","⚠ "+M.meta.warning));b.append(w);
+ const ch=el("div","chips");M.stages.forEach((x,i)=>ch.append(btn(x.title,i===si?"on":"",()=>{put("gs2",1);put("gms",i);render()})));b.append(ch);
+ const top=el("div","card wait");top.append(el("p",null,"מחזור חודשי כולל מע״מ"));const big=el("div","bigsum");top.append(big);const sub=el("p"),sub2=el("p");top.append(sub,sub2);
+ const bar=el("div","bar"),fill=el("i");bar.append(fill);top.append(bar);b.append(top);
+ const sums=[];
+ const upd=()=>{let rv=0,pf=0;M.engines.forEach(e=>{const r=evalE(e,valsOf(e));rv+=r.revenue||0;pf+=r.profit||0});
+  rv=Math.round(rv);big.textContent=money(rv);const gap=M.target-rv;sub.textContent=(gap>0?"חסר למיליון: "+money(gap):"עברנו את המיליון ב-"+money(-gap));sub2.textContent="רווח תרומה (לפני הוצאות קבועות ומס): "+money(Math.round(pf));fill.style.width=Math.min(100,rv/M.target*100)+"%";
+  sums.forEach(f=>f())};
+ const c0=el("div","card");c0.append(el("h3",null,"תוכנית "+st.title));if(st.why)c0.append(el("p",null,st.why));
+ [["מחזור לפי התוכנית",money(st.revenue)],["רווח אחרי הוצאות קבועות "+money(st.fixed),money(st.profit)],["תקציב שיווק",money(st.marketing)],["הופעות בחודש",st.shows],["צוות",st.team]].forEach(([k,v])=>{if(v==null||v==="")return;const r=el("div","row");r.append(el("span",null,k),el("b",null,String(v)));c0.append(r)});
+ (st.steps||[]).forEach(x=>c0.append(el("p","dw","מעבר לשלב הבא: "+x)));b.append(c0);
+ b.append(el("div","sub","המנועים · הזיזו מספרים ותראו מה קורה"));
+ M.engines.forEach(e=>{const c=el("div","card"),res=el("div","row"),rb=el("b");const rest=el("div","dw");
+  c.append(el("h3",null,e.name));
+  const refresh=()=>{const r=evalE(e,valsOf(e)),on=(r.revenue||0)>0;rb.textContent=money(r.revenue||0);
+   rest.textContent=on?e.formulas.filter(f=>f.id!=="revenue").map(f=>f.label+": "+(f.unit==="%"?Math.round(r[f.id]*10)/10+"%":f.unit==="₪"?money(Math.round(r[f.id])):nf(r[f.id])+" "+(f.unit||""))).join(" · "):"לא נספר בשלב הזה";};
+  sums.push(refresh);
+  const shown=e.inputs.filter(i=>["price","units","rate","ticket","seats","group","groups_per_year"].includes(i.id)),more=e.inputs.filter(i=>!shown.includes(i));
+  const mk=(i,host)=>{const wv=el("div","stp"),inp=el("input");inp.type="number";inp.inputMode="decimal";inp.value=valsOf(e)[i.id];
+   const step=Math.max(i.unit==="%"?1:1,Math.round((i.max-i.min)/50)||1);
+   const set=v=>{v=Math.max(0,v);inp.value=v;ov[key(e.id,i.id)]=v;put("gm2",ov);refresh();upd()};
+   inp.oninput=()=>set(+inp.value||0);wv.append(el("span",null,i.label+(i.source==="הערכה"?" *":"")),btn("−","",()=>set((+inp.value||0)-step)),inp,btn("+","",()=>set((+inp.value||0)+step)));host.append(wv)};
+  shown.forEach(i=>mk(i,c));
+  if(more.length){const d=el("div","pre");d.style.display="none";more.forEach(i=>mk(i,d));c.append(btn("עוד הנחות ("+more.length+")","ghost",ev=>{const o=d.style.display==="none";d.style.display=o?"block":"none";ev.target.textContent=o?"הסתר הנחות":"עוד הנחות ("+more.length+")"}),d)}
+  res.append(el("span",null,"מחזור לחודש"),rb);c.append(res,rest);refresh();b.append(c)});
+ upd();
+ b.append(el("div","dw","* הערכה שלנו, לא נתון מאומת"));
+ b.append(btn("אפס לברירת המחדל","ghost",()=>{put("gm2",{});render()}));
+ if(M.sens.length){b.append(el("div","sub","מה אם משהו לא הולך כמתוכנן"));const c=el("div","card");M.sens.forEach((x,i)=>{const r=el("div","row");r.style.marginTop=i?"8px":"0";r.append(el("span",null,x.case),el("b",null,money(x.revenue)));c.append(r)});b.append(c)}
+ const D=M.decision;if(D&&D.first){b.append(el("div","sub","מה עושים קודם"));const c=el("div","card");
+  [["קודם",D.first],["במקביל",D.parallel],["אחר כך",D.second],["ממשיכים כמו היום",(D.keep||[]).join(" · ")],["אחר כך, לא עכשיו",(D.later||[]).join(" · ")]].forEach(([k,v])=>{if(!v)return;const r=el("div","row");r.append(el("span",null,k),el("b",null,v));c.append(r)});
+  if(D.weakest)c.append(el("p","dw","ההנחה הכי חלשה: "+D.weakest));b.append(c)}
+}
+
 function mil(b){
+ if((G.million||{}).rich)return milRich(b,G.million);
  const M=G.million||{engines:[],stages:[],target:1000000},ov=ls("gm",{});
  const val=(e,k)=>ov[e.id]&&ov[e.id][k]!=null?ov[e.id][k]:e[k];
  const sum=()=>M.engines.reduce((s,e)=>s+(+val(e,"qty")||0)*(+val(e,"price")||0),0);
