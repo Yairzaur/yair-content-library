@@ -253,6 +253,7 @@ function part(b){
    if((i.missing||[]).length)c.append(el("div","miss","למלא: "+i.missing.join(" · ")));
    const pre=el("div","pre",i.text);c.append(pre);const a=el("div","acts");
    a.append(btn("הצג הכל","ghost",e=>{pre.classList.toggle("open");e.target.textContent=pre.classList.contains("open")?"הסתר":"הצג הכל"}),btn("העתק","copy",()=>copy(i.text)));c.append(a);b.append(c)})}
+ if((X.docs||[]).length){b.append(el("div","sub","ההסכם לשליחה לחבר שמסכים"));X.docs.forEach(d=>b.append(docView(d,false)))}
  b.append(el("div","sub","השותפים")); const P=G.partners||[],sales=P.reduce((s,p)=>s+(+p.sales||0),0),due=P.reduce((s,p)=>s+(+p.commission||0),0);
  const s=el("div","sum");[[P.length,"שותפים"],[sales,"מכירות"],[money(due),"עמלות"]].forEach(([n,l])=>{const d=el("div",null,l);d.prepend(el("b",null,n));s.append(d)});b.append(s);
  P.forEach(p=>{const c=el("div","card"),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,p.name),el("span","pill "+(p.status==="active"||p.status==="פעיל"?"live":"idea"),p.status_label||p.status||"—"));c.append(r);
