@@ -99,7 +99,7 @@ let ITEMS=[],PUB={},skip={},cat="motivation",view="free",limit=12,ready={};
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(x,c,fn)=>{const b=el("button",c,x);b.onclick=fn;return b};
-const thumb=(i,w)=>"https://lh3.googleusercontent.com/d/"+i.id+"=w"+w;
+const thumb=(i,w)=>"https://lh3.googleusercontent.com/d/"+i.id+"=w"+w+(i.r?"?r="+i.r:"");
 const clean=n=>n.replace(/\.[a-z0-9]+$/i,"");
 const open_=i=>"https://drive.google.com/file/d/"+i.id+"/view";
 const dl=i=>"https://drive.usercontent.google.com/download?id="+i.id+"&export=download&confirm=t";

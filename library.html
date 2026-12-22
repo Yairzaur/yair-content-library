@@ -59,7 +59,7 @@ const link=(x,c,href)=>{const a=el("a",c,x);a.href=href;a.target="_blank";a.rel=
 
 const Q=[];let run=0;
 function pump(){while(run<4&&Q.length){const im=Q.shift();run++;load(im,im._tr||0)}}
-function load(im,tr){const u="https://lh3.googleusercontent.com/d/"+im.dataset.id+"=w400"+(tr?"?r="+tr:"");
+function load(im,tr){const u="https://lh3.googleusercontent.com/d/"+im.dataset.id+"=w400"+(tr?"?r="+tr:(im.dataset.r?"?r="+im.dataset.r:""));
  const t=new Image();t.referrerPolicy="no-referrer";
  t.onload=()=>{im.src=u;run--;pump()};
  t.onerror=()=>{run--;if(tr<3){setTimeout(()=>{Q.push(im);pump()},1500*(tr+1));im._tr=tr+1;}else im._ph();pump()};
@@ -76,7 +76,7 @@ function draw(){const g=$("grid");g.textContent="";
   const view="https://drive.google.com/file/d/"+i.id+"/view",d=el("div","item");
   const th=link("","th",view);
   const ph=()=>{th.textContent="";th.classList.add("nt");th.append(el("span","ico",i.v?"▶":"🖼"),el("span","nm",i.n.replace(/\.[a-z0-9]+$/i,"")));};
-  if(i.t){const im=el("img");im.alt="";im.referrerPolicy="no-referrer";im.dataset.id=i.id;th.append(im);if(i.v)th.append(el("span","play"));im._ph=ph;io2.observe(im)}else ph();
+  if(i.t){const im=el("img");im.alt="";im.referrerPolicy="no-referrer";im.dataset.id=i.id;if(i.r)im.dataset.r=i.r;th.append(im);if(i.v)th.append(el("span","play"));im._ph=ph;io2.observe(im)}else ph();
   if(pub[i.id])th.append(el("span","pub","פורסם"));
   const bt=el("div","btns"),cp=el("button",null,"העתק קישור");
   cp.onclick=()=>copy(view);
