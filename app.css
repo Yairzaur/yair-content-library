@@ -46,6 +46,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .tri{gap:8px}.tri button{flex-direction:column;gap:2px;padding:7px 4px;min-height:62px;font-size:16px;line-height:1.25}.tri .ico svg{width:22px;height:22px}
 .below{padding:2px 14px 12px;display:grid;gap:10px}.cnt{display:flex;align-items:center;gap:9px;font-size:16px;color:var(--gold2);white-space:nowrap}
 .soon{display:table;background:#3a3222;color:var(--gold2);border-radius:9px;padding:1px 10px;font-size:15px;font-weight:700;margin-bottom:6px}
+.nt{background:#2a2313;color:var(--gold2);border-radius:12px;padding:7px 12px;font-size:16px;line-height:1.35;text-align:center}
 /* הרשימה מתחת */
 .list{margin-top:24px;display:grid;gap:8px}.list h2{font-size:17px;font-weight:600;color:var(--mut);margin:6px 2px 0}
 .rw{display:grid;grid-template-columns:62px 48px 1fr;align-items:center;gap:12px;width:100%;min-height:74px;padding:8px 6px 8px 12px;text-align:start;background:var(--card)}

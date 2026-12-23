@@ -72,6 +72,7 @@ function holidaysOf(gy) { // כל ימי החג שנופלים בשנה לועז
     const r = rosh(y), pesach = rosh(y + 1) - 163;
     add(r, 'ראש השנה'); add(r + 1, 'ראש השנה'); add(r + 9, 'יום כיפור'); add(r + 14, 'סוכות'); add(r + 21, 'שמחת תורה');
     add(pesach, 'פסח'); add(pesach + 6, 'שביעי של פסח'); add(pesach + 50, 'שבועות');
+    const av9 = pesach + 112; add(av9 + (dow(new Date(av9 * DAY).toISOString().slice(0, 10)) === 6 ? 1 : 0), 'תשעה באב'); // בשבת: נדחה ליום ראשון
   }
   cache.set(gy, m); return m;
 }
@@ -94,7 +95,7 @@ function sunset(day) {
 }
 
 /* ---------- חלונות שקט ---------- */
-const quietStart = day => sunset(addDay(day, -1)) - CANDLES_MIN * MIN;  // כניסת היום הקדוש
+const quietStart = day => sunset(addDay(day, -1)) - (holy(day) === 'תשעה באב' ? 0 : CANDLES_MIN * MIN);  // כניסת היום הקדוש. תשעה באב מתחיל בשקיעה עצמה
 const quietEnd = day => sunset(day) + HAVDALA_MIN * MIN;                // צאתו
 // האם עכשיו שבת או חג (כולל הכניסה והיציאה)
 function isQuiet(t = Date.now()) {
@@ -118,10 +119,9 @@ function dayKind(day) {
 }
 
 return{ilNow,holy,sunset,quietStart,quietEnd,addDay}})();
-// אותו חישוב כמו ב-Z: כניסה 40 דקות לפני השקיעה, יציאה 75 דקות אחריה, שעון ישראל. כאן נוסף תשעה באב (מהשקיעה, ונדחה ליום ראשון כשהוא בשבת).
-const av9=s=>{const w=new Date(s+"T12:00:00Z").getUTCDay();return w!==6&&ZMAN.holy(ZMAN.addDay(s,-112))==="פסח"||w===0&&ZMAN.holy(ZMAN.addDay(s,-113))==="פסח"};
-const holy=s=>ZMAN.holy(s)||(av9(s)?"תשעה באב":"");
-const lights=s=>{const n=ZMAN.addDay(s,1);return ZMAN.ilNow(holy(n)==="תשעה באב"?ZMAN.sunset(s):ZMAN.quietStart(n)).min};
+// אותו חישוב כמו ב-Z: כניסה 40 דקות לפני השקיעה, יציאה 75 דקות אחריה, שעון ישראל. כולל תשעה באב מהשקיעה.
+const holy=s=>ZMAN.holy(s)||"";
+const lights=s=>ZMAN.ilNow(ZMAN.quietStart(ZMAN.addDay(s,1))).min;
 const ends=s=>ZMAN.ilNow(ZMAN.quietEnd(s)).min;
 const HOLY=h=>({"שבת":["שבת שלום","מוצאי שבת","השבת תצא"],"יום כיפור":["גמר חתימה טובה","מוצאי יום כיפור","הצום ייצא"],"תשעה באב":["תשעה באב","מוצאי הצום","הצום ייצא"]}[h]||["חג שמח","מוצאי החג","החג ייצא"]);
 
@@ -199,6 +199,21 @@ function copyNow(t){const a=el("textarea");a.value=t;a.readOnly=true;a.style.css
 async function copy(t){let ok=copyNow(t);if(!ok&&navigator.clipboard)ok=await navigator.clipboard.writeText(t).then(()=>true,()=>false);toast(ok?"הטקסט הועתק":"לא הצלחתי להעתיק. לחיצה ארוכה על הטקסט תעתיק")}
 const cap=i=>i.cap||(i.c==="riddles"&&i.tip?"מה מסתתר בתמונה?\nרמז: "+i.tip:"");
 
+/* סרטון מוצפן מהאתר, עם התקדמות. נשמר במכשיר כדי שלא יירד פעמיים */
+async function encVid(n,size,prog){const u="media/"+n+".enc",C=self.caches?await caches.open("yair-media").catch(()=>null):null,h=C&&await C.match(u);let raw;
+ if(h)raw=new Uint8Array(await h.arrayBuffer());
+ else{const res=await fetch(u);if(!res.ok)throw 0;const tot=+res.headers.get("content-length")||size||1;
+  if(prog&&res.body&&res.body.getReader){const rd=res.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;prog(Math.min(.99,got/tot))}raw=new Uint8Array(got);let o=0;for(const x of parts){raw.set(x,o);o+=x.length}}
+  else raw=new Uint8Array(await res.arrayBuffer());
+  if(C)C.put(u,new Response(raw.slice(),{headers:{"content-type":"application/octet-stream"}})).catch(()=>{})}
+ return new Blob([await dec(raw)],{type:"video/mp4"})}
+/* נגן אחד לכל המסכים. אם הדפדפן לא מנגן קובץ מהזיכרון, מורידים ושומעים בגלריה */
+function player(box,file,full){const v=el("video");v.controls=true;v.playsInline=true;v.setAttribute("playsinline","");
+ v.onerror=()=>{box.textContent="";const c=el("div","pic no");c.append(ico("play"),el("span",null,"הנגן לא נפתח כאן. אפשר להוריד ולשמוע בגלריה."),btn("להוריד את הסרטון","",()=>saveFile(full()||file)));box.append(c)};
+ v.src=URL.createObjectURL(file);box.textContent="";box.append(v);v.play().catch(()=>{})}
+/* עותק צפייה קטן: מוכן לניגון הרבה לפני הקובץ המלא */
+const PV=new Map();
+function preview(i){if(!i.pv)return null;if(!PV.has(i.id)){const o={b:null};PV.set(i.id,o);encVid(i.pv).then(b=>o.b=b).catch(()=>PV.delete(i.id))}return PV.get(i.id)}
 /* ---------- הכנת הקובץ עצמו, כדי שלחיצה אחת תפתח את חלון השיתוף ---------- */
 const FILES=new Map();
 const canFile=f=>{try{return!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
@@ -208,7 +223,7 @@ function prepare(i){
  if(FILES.size>6){const k=[...FILES.keys()].find(k=>k!==i.id&&FILES.get(k).file);if(k)FILES.delete(k)}
  (async()=>{for(let n=0;n<3;n++)try{
    let b;const p=encPath(i);
-   if(i.vm){const res=await cached("media/"+i.vm+".enc");b=new Blob([await dec(new Uint8Array(await res.arrayBuffer()))],{type:"video/mp4"})}
+   if(i.vm)b=await encVid(i.vm,i.s,x=>{if(x-r.p>.04){r.p=x;tell()}});
    else if(p&&!i.v)b=(await encImg(p)).b;
    else{const u=i.v?(self.CLOUD_TEST||CLOUD)+"/v/"+i.id:"https://lh3.googleusercontent.com/d/"+i.id+"=s0"+(i.r?"?r="+i.r:"");
     const C=self.caches?await caches.open("yair-media").catch(()=>null):null,ck=u+(i.r&&i.v?"?r="+i.r:"");const hit=C&&await C.match(ck);
@@ -221,7 +236,7 @@ function prepare(i){
    r.file=new File([b],"yair-status."+ext,{type:ty});r.err=false;tell();return}catch(e){if(n<2)await new Promise(s=>setTimeout(s,1200*(n+1)))}
   r.err=true;tell()})();return r}
 /* שומרים במכשיר רק את הקבצים של היום */
-async function tidy(keep){try{const C=await caches.open("yair-media"),ok=new Set(keep),vk=new Set(ITEMS.filter(i=>i.vm&&!ok.has(i.id)).map(i=>i.vm));for(const q of await C.keys()){const m=q.url.match(/(?:\/v\/|\/d\/)([\w-]{20,})/),n=q.url.match(/media\/(\w+)\.enc/);if(m&&!ok.has(m[1])||n&&vk.has(n[1]))await C.delete(q)}}catch(e){}}
+async function tidy(keep){try{const C=await caches.open("yair-media"),ok=new Set(keep),vk=new Set(ITEMS.filter(i=>i.vm&&!ok.has(i.id)).flatMap(i=>i.pv?[i.vm,i.pv]:[i.vm]));for(const q of await C.keys()){const m=q.url.match(/(?:\/v\/|\/d\/)([\w-]{20,})/),n=q.url.match(/media\/(\w+)\.enc/);if(m&&!ok.has(m[1])||n&&vk.has(n[1]))await C.delete(q)}}catch(e){}}
 function saveFile(f){const a=el("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 
 /* כפתור ההעלאה. done(sure): sure=true כשחלון השיתוף הושלם */
