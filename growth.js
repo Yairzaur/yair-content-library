@@ -9,16 +9,18 @@ const days=s=>Math.round((new Date(s+"T00:00:00")-new Date(now().toDateString())
 const money=n=>typeof n==="number"?n.toLocaleString("he-IL")+" ₪":(n||"—");
 /* ---------- המהלך של השבוע ---------- */
 const mk=(w,s)=>w+"_"+s;                       // אותם סימונים שכבר שמורים אצלו
-function move(){const d=ls("gw",{}),W=G.week||[],sk=ls("gwskip",{}),wk=iso(now()).slice(0,7)+Math.floor(now().getDate()/7);
- const open=W.map((w,i)=>({w,i,left:(w.steps||[]).filter((s,j)=>!d[mk(i,j)]).length})).filter(x=>x.left);return open.find(x=>sk[x.i]!==wk)||open[0]||null}
-function moveCard(){const W=G.week||[],m=move(),c=el("section","hero mv");
+/* בימי המחזור מוצג רק המהלך של המחזור. id קבוע, כדי שסימונים ישנים לא יידבקו למהלך חדש */
+function moves(){const s=iso(now()),p=(G.moves||[]).filter(x=>x.from<=s&&s<=x.to);return p.length?p:G.week||[]}
+function move(){const d=ls("gw",{}),W=moves(),sk=ls("gwskip",{}),wk=iso(now()).slice(0,7)+Math.floor(now().getDate()/7);
+ const open=W.map((w,n)=>{const i=w.id||n;return{w,i,left:(w.steps||[]).filter((s,j)=>!d[mk(i,j)]).length}}).filter(x=>x.left);return open.find(x=>sk[x.i]!==wk)||open[0]||null}
+function moveCard(){const W=moves(),m=move(),c=el("section","hero mv");
  if(!m){if(!W.length)return null;const f=el("section","blank fin");f.append(ico("today"),el("h1",null,"המהלך נסגר"),el("p",null,"כל הצעדים בוצעו. מהלך חדש יופיע כאן."));return f}
  const d=ls("gw",{}),S=m.w.steps||[],n=S.findIndex((s,j)=>!d[mk(m.i,j)]),b=el("div","hbody");
  b.append(el("p","kick","המהלך של השבוע"),el("h1",null,m.w.title));if(m.w.why)b.append(el("p","sub",m.w.why));
  const nx=el("div","nxt");nx.append(el("small",null,"הצעד הבא"+(S.length>1?" · "+(n+1)+" מתוך "+S.length:"")),el("b",null,S[n]));b.append(nx);
  b.append(ibtn("check","בוצע","gold big",()=>{const o=ls("gw",{});o[mk(m.i,n)]=1;put("gw",o);const go=()=>{redraw();toast(n+1<S.length?"יופי. הצעד הבא מחכה":"המהלך הזה נסגר",()=>{const x=ls("gw",{});delete x[mk(m.i,n)];put("gw",x);redraw()})};const h=root.querySelector(".mv"),w=el("div","won");w.append(ico("check"));h.append(w);setTimeout(go,520)}));
  const r=el("div","two");r.append(ibtn("copy","להעתיק את הצעדים","",()=>copy(m.w.title+"\n"+S.map((s,i)=>(i+1)+". "+s).join("\n"))));
- const others=W.some((w,i)=>i!==m.i&&(w.steps||[]).some((s,j)=>!d[mk(i,j)]));if(others)r.append(ibtn("later","לא השבוע","",()=>{const o=ls("gwskip",{}),old={...o};o[m.i]=iso(now()).slice(0,7)+Math.floor(now().getDate()/7);put("gwskip",o);redraw();toast("יחזור בשבוע הבא",()=>{put("gwskip",old);redraw()})}));b.append(r);
+ const others=W.some((w,n)=>{const i=w.id||n;return i!==m.i&&(w.steps||[]).some((s,j)=>!d[mk(i,j)])});if(others)r.append(ibtn("later","לא השבוע","",()=>{const o=ls("gwskip",{}),old={...o};o[m.i]=iso(now()).slice(0,7)+Math.floor(now().getDate()/7);put("gwskip",o);redraw();toast("יחזור בשבוע הבא",()=>{put("gwskip",old);redraw()})}));b.append(r);
  if(n>0){const x=el("p","sub","כבר עשית: "+S.filter((s,j)=>d[mk(m.i,j)]).join(" · "));b.append(x)}
  c.append(b);return c}
 function cycleCard(){const P=(G.funnel||{}).phases||[],x=P.find(p=>days(p.to)>=0);if(!x)return null;const a=days(x.from),c=el("section","note cyc");c.append(ico("grow"));const t=el("div");
@@ -136,6 +138,7 @@ function milRich(b,M){
   if(D.weakest)c.append(el("p","dw","ההנחה הכי חלשה: "+D.weakest));b.append(c)}
 }
 function part(b){
+ if(iso(now())<"2027-01-08"){const n=el("section","note");n.style.margin="0 0 12px";n.append(ico("hour"));const t=el("div");t.append(el("b",null,"עוד לא שולחים"),el("p",null,"השותפים מתחילים רק אחרי מחזור ינואר, לא לפני 8.1."));n.append(t);b.append(n)}
 
  const X=G.partner_extra||{};
  if((X.decisions||[]).length)acc(b,"החלטות שמחכות לך",X.decisions.length+" החלטות, עם המלצה לכל אחת",b=>{const c=el("div","card");

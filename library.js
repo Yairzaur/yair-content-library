@@ -38,7 +38,7 @@ function sheet(i){sheetFor=i.id;let o=document.querySelector(".sheet");if(o)o.re
  const t=cap(i);if(t){const x=el("div","cap"),h=el("div","caph");h.append(el("b",null,"הטקסט לסטטוס"),ibtn("copy","להעתיק","mini",()=>copy(t)));x.append(h,el("p",null,t));b.append(x)}
  const r=el("div","two");r.append(up?ibtn("later","עוד לא עלה","",()=>{setUp(i.id,0);toast("הוחזר לרשימה",()=>{setUp(i.id,up);refresh(i.id)});refresh(i.id);history.back()}):ibtn("check","כבר עלה","",mark));b.append(r);
  if(i.a){const a=btn("מה התשובה?","quiet",()=>a.textContent="התשובה: "+i.a);b.append(a)}
- if(i.t||i.m){const l=el("a","lnk","לפתוח בדרייב");l.href=drive(i);l.target="_blank";l.rel="noopener";b.append(l)}
+ if((i.t||i.m)&&!i.fx){const l=el("a","lnk","לפתוח בדרייב");l.href=drive(i);l.target="_blank";l.rel="noopener";b.append(l)}
  c.append(shot,b);w.append(c);s.append(w);document.body.append(s);document.body.style.overflow="hidden"}
 function plain(i,x,h,why,mark){const w=el("div","upw"),b=ibtn(i.v?"play":"up",x,"gold big",()=>window.open(h,"_blank","noopener"));w.append(b,el("p","why",why));return w}
 function close_(){const o=document.querySelector(".sheet");if(o)o.remove();sheetFor=null;document.body.style.overflow="";scrollTo(0,keepY)}

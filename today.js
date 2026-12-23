@@ -8,8 +8,8 @@ const get=id=>BY.get(id);
 // שעות מוצעות. יום רגיל 4, שני ורביעי 5, ערב שבת 3 (הכול לפני הדלקת נרות), שבת רק מוצאי שבת.
 function slots(s){
  const dow=new Date(s+"T12:00:00").getDay(),h=holy(s),h2=holy(plus(s,1));
- if(h){if(h2)return[];const e=Math.ceil((ends(s)+30)/10)*10;return[["motivation",e],["daily",e+90]]}
- if(h2)return[["motivation",510],["daily",620],["riddles",720]];
+ if(h){if(h2)return[];const e=Math.ceil((ends(s)+15)/10)*10;return[["motivation",e],["daily",e+90]]}
+ if(h2){const b=[["motivation",510],["daily",620],["riddles",720]],l=ITEMS.filter(i=>i.c==="sale"&&i.d===s&&!i.w);if(l.length){b.splice(1,l.length,...l.map(i=>["sale",+i.at.slice(0,2)*60+ +i.at.slice(3),i.id]))}return b}
  const b=[["motivation",510],["daily",720],["riddles",900],["regular",1110]];
  if(dow===1||dow===3)b.push(["gilui",1260]);
  const sale=ITEMS.filter(i=>i.c==="sale"&&i.d===s&&!i.w);
@@ -82,24 +82,24 @@ function hero(x,anim){const i=get(x.id),c=el("section","hero"+(i.c==="sale"?" sa
  const top=el("div","htop");const w=x.nowish?"עכשיו":hm(x.a);top.append(el("b","clock",w),el("span","kind",i.c==="sale"?"מכירה · מחזור ינואר":CATS[i.c]));
  if(!x.nowish)top.append(el("small",null,wait(x.a-mins(now()))+", אפשר גם עכשיו"));
  const b=el("div","hbody"),hh=el("h1",i.c==="motivation"||i.c==="sale"?"vh":"",title(i));b.append(hh);if(i.k)b.append(el("p","who",i.k));
- const cb=capBox(i);b.append(upBtn(i,s=>up(i,s)));if(cb)b.append(cb);
- const r=el("div","two");if(i.c!=="sale")r.append(ibtn("swap","תחליף לי","",()=>swap(i)));r.append(ibtn("later","לא עכשיו","",()=>later(i)));b.append(r);
- const q=btn("כבר העליתי את זה","quiet",()=>up(i,true));b.append(q);
- if(i.a){const a=btn("מה התשובה?","quiet",()=>{a.textContent="התשובה: "+i.a});b.append(a)}
- c.append(top,media(i),b);return c}
+ b.append(upBtn(i,s=>up(i,s)));
+ const r=el("div","two tri");r.append(ibtn("check","כבר עלה","",()=>up(i,true)));if(i.c!=="sale")r.append(ibtn("swap","תחליף לי","",()=>swap(i)));r.append(ibtn("later","לא עכשיו","",()=>later(i)));b.append(r);
+ const more=el("div","below"),cb=capBox(i);if(cb)more.append(cb);
+ if(i.a){const a=btn("מה התשובה?","quiet",()=>{a.textContent="התשובה: "+i.a});more.append(a)}
+ const f=el("div","fold");f.append(top,media(i),b);c.append(f);if(more.firstChild)c.append(more);return c}
 function row(x,st){const i=get(x.id),b=btn("","rw "+(st||""),()=>{if(st==="ok"){const o=PUB[i.id];setUp(i.id,0);FOCUS=i.id;draw();toast("הוחזר לרשימה",()=>{setUp(i.id,o);FOCUS=null;draw()})}else if(!st){FOCUS=i.id;draw("in");scrollTo({top:0,behavior:"smooth"})}});
  const t=el("span","rt");t.append(el("b",null,title(i)),el("small",null,(i.c==="sale"?"מכירה · ":"")+(st==="ok"?"עלה ב-"+hm(mins(new Date(PUB[i.id]))):CATS[i.c]||"מחזור ינואר")));
  const time=st==="ok"?ico("check"):el("span","tm",x.nowish?"עכשיו":hm(x.a!=null?x.a:x.at));b.append(time,pic(i,160),t);if(st==="ok")b.setAttribute("aria-label",title(i)+", עלה. לחיצה מחזירה לרשימה");return b}
-function head(p){const h=el("header","top"),d=now(),t=el("div");t.append(el("p","day",d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"})));
- const n=p.done.length,all=n+p.todo.length;if(all){const dots=el("div","dots");dots.setAttribute("role","img");dots.setAttribute("aria-label",n+" מתוך "+all+" עלו");for(let j=0;j<all;j++)dots.append(el("i",j<n?"f":""));h.append(t,dots)}else h.append(t);return h}
+function head(p,quiet){const h=el("header","top"),d=now(),t=el("div");t.append(el("p","day",d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"}).replace("יום ","")));
+ const n=p.done.length,all=n+p.todo.length;if(all&&!quiet){const dots=el("div","dots");dots.setAttribute("aria-hidden","true");for(let j=0;j<all;j++)dots.append(el("i",j<n?"f":""));const q=el("div","cnt");q.append(el("span",null,n+" מתוך "+all+" עלו"),dots);h.append(t,q)}else h.append(t);return h}
 function saleWait(){const s=K.date,l=ITEMS.filter(i=>i.c==="sale"&&i.w&&i.d>=s&&i.d<=plus(s,2)).sort((a,b)=>a.d.localeCompare(b.d))[0];if(!l)return null;
- const c=el("section","note");c.append(ico("hour"));const t=el("div");t.append(el("b",null,(l.d===s?"היום":l.d===plus(s,1)?"מחר":"ביום "+new Date(l.d+"T12:00:00").toLocaleDateString("he-IL",{weekday:"long"}).replace("יום ",""))+" יש סטטוס מכירה שמחכה לסרטון"),el("p",null,"הוא מציע את שיעור המתנה. אחרי שתצלם אותו, הסטטוס ייכנס לכאן לבד."));
- const d=el("details");d.append(el("summary",null,"לראות את הטקסט"),el("p","pre",l.cap));t.append(d);c.append(t);return c}
-function tomorrow(){const s=plus(K.date,1);if(holy(s)&&holy(plus(s,1)))return"";const sl=slots(s);if(!sl.length)return"";return(holy(s)?"במוצאי "+holy(s):"מחר")+" הראשון ב-"+hm(sl[0][1])}
-function draw(anim){ensure();const p=plan();root.textContent="";root.append(head(p));const s=K.date,h=holy(s);
- const resting=h&&(p.t<ends(s)||holy(plus(s,1))),eveIn=!h&&holy(plus(s,1))&&p.t>=lights(s);
- if(resting||eveIn){const c=el("section","blank rest"),w=h||holy(plus(s,1)),last=eveIn?plus(s,1):s;c.append(ico("today"),el("h1",null,w==="שבת"?"שבת שלום":"חג שמח"),el("p",null,"לא מעלים כלום."+(resting&&p.todo.length?" הכול כבר מוכן ל"+(w==="שבת"?"מוצאי שבת":"מוצאי החג")+", הראשון ב-"+hm(p.todo[0].at)+".":" נתראה אחרי ש"+(w==="שבת"?"השבת":"החג")+" תצא."))) ;root.append(c);
-  if(resting&&p.todo.length){const l=el("section","list");l.append(el("h2",null,"מוכן ל"+(w==="שבת"?"מוצאי שבת":"מוצאי החג")));p.todo.forEach(x=>{const r=row({...x,a:x.at,nowish:false},"idle");l.append(r)});root.append(l)}
+ const c=el("section","note");c.append(ico("hour"));const t=el("div");t.append(el("b",null,(l.d===s?"היום":l.d===plus(s,1)?"מחר":"ביום "+new Date(l.d+"T12:00:00").toLocaleDateString("he-IL",{weekday:"long"}).replace("יום ",""))+": ״"+l.h+"״"),el("p",null,l.w+" כשזה מוכן, הסטטוס נכנס לכאן לבד."));t.prepend(el("span","soon","בהכנה"));
+ if(l.cap){const d=el("details");d.append(el("summary",null,"לראות את הטקסט"),el("p","pre",l.cap));t.append(d)}c.append(t);return c}
+function tomorrow(){const s=plus(K.date,1);if(holy(s)&&holy(plus(s,1)))return"";const sl=slots(s);if(!sl.length)return"";return(holy(s)?"ב"+HOLY(holy(s))[1]:"מחר")+" הראשון ב-"+hm(sl[0][1])}
+function draw(anim){ensure();const p=plan();root.textContent="";const s=K.date,h=holy(s);
+ const resting=h&&(p.t<ends(s)||holy(plus(s,1))),eveIn=!h&&holy(plus(s,1))&&p.t>=lights(s);root.append(head(p,resting||eveIn));
+ if(resting||eveIn){const c=el("section","blank rest"),w=h||holy(plus(s,1)),last=eveIn?plus(s,1):s;c.append(ico("today"),el("h1",null,HOLY(w)[0]),el("p",null,"לא מעלים כלום."+(resting&&p.todo.length?" הכול כבר מוכן ל"+HOLY(w)[1]+", הראשון ב-"+hm(p.todo[0].at)+".":" נתראה אחרי ש"+HOLY(w)[2]+"."))) ;root.append(c);
+  if(resting&&p.todo.length){const l=el("section","list");l.append(el("h2",null,"מוכן ל"+HOLY(w)[1]));p.todo.forEach(x=>{const r=row({...x,a:x.at,nowish:false},"idle");l.append(r)});root.append(l)}
   return}
  let cur=p.todo.find(x=>x.id===FOCUS)||p.todo[0];
  if(cur){root.append(hero(cur,anim));const nx=p.todo.find(x=>x!==cur);if(nx)setTimeout(()=>prepare(get(nx.id)),2500);

@@ -10,7 +10,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 [hidden]{display:none!important}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px}
 .day{font-size:17px;color:var(--mut);font-weight:500}
-.dots{display:flex;gap:6px;direction:rtl}.dots i{width:22px;height:5px;border-radius:9px;background:#3a3731}.dots i.f{background:var(--gold)}
+.dots{display:flex;gap:4px;direction:rtl}.dots i{width:13px;height:5px;border-radius:9px;background:#3a3731}.dots i.f{background:var(--gold)}
 /* הכרטיס הראשי */
 .hero{position:relative;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 50px #0009}
 .hero.sale{box-shadow:0 0 0 1.5px var(--gold),0 18px 50px #0009}
@@ -41,6 +41,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .won{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#0b0b0dd9;color:var(--gold2);animation:fade .2s}.won .ico{width:128px;height:128px;border-radius:50%;border:3px solid var(--gold);align-items:center;justify-content:center;animation:pop .42s cubic-bezier(.2,1.5,.4,1)}.won svg{width:72px;height:72px;stroke-dasharray:26;animation:draw .4s .1s cubic-bezier(.2,0,0,1) backwards}
 .hero.in{animation:rise .34s cubic-bezier(.05,.7,.1,1)}
 @keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes draw{from{stroke-dashoffset:26}}@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+/* מסך ראשון: כותרת, תמונה, כפתור זהב ושלוש פעולות בלי גלילה. התמונה לוקחת את מה שנשאר */
+.fold{display:flex;flex-direction:column;height:calc(100vh - var(--dock) - env(safe-area-inset-top) - 74px);height:calc(100svh - var(--dock) - env(safe-area-inset-top) - 74px);min-height:470px;max-height:820px}.fold .shot{flex:1 1 0;height:auto;min-height:130px}.fold .shot .pic{position:absolute;inset:0}.fold .shot video{position:absolute;inset:0}.fold .hbody{flex:none;padding:12px 14px 12px;gap:10px}.fold h1{-webkit-line-clamp:2;font-size:21px}.fold .why{margin-top:7px}
+.tri{gap:8px}.tri button{flex-direction:column;gap:2px;padding:7px 4px;min-height:62px;font-size:16px;line-height:1.25}.tri .ico svg{width:22px;height:22px}
+.below{padding:2px 14px 12px;display:grid;gap:10px}.cnt{display:flex;align-items:center;gap:9px;font-size:16px;color:var(--gold2);white-space:nowrap}
+.soon{display:table;background:#3a3222;color:var(--gold2);border-radius:9px;padding:1px 10px;font-size:15px;font-weight:700;margin-bottom:6px}
 /* הרשימה מתחת */
 .list{margin-top:24px;display:grid;gap:8px}.list h2{font-size:17px;font-weight:600;color:var(--mut);margin:6px 2px 0}
 .rw{display:grid;grid-template-columns:62px 48px 1fr;align-items:center;gap:12px;width:100%;min-height:74px;padding:8px 6px 8px 12px;text-align:start;background:var(--card)}

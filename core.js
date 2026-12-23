@@ -11,23 +11,119 @@ const SVG={up:'<path d="M12 19V5M5 12l7-7 7 7"/>',check:'<path d="M4 12.5l5 5L20
 const ico=n=>{const s=el("span","ico");s.setAttribute("aria-hidden","true");s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+SVG[n]+'</svg>';return s};
 const ibtn=(i,x,c,fn)=>{const b=btn("",c,fn);b.append(ico(i),el("span",null,x));return b};
 
-/* ---------- זמן, שבת וחג (ירושלים) ---------- */
+/* ---------- זמן, שבת וחג ---------- */
 const TEST=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?(location.hash.match(/now=([\dT:-]+)/)||[])[1]:null; // בדיקות מקומיות בלבד
 const T0=Date.now();const now=()=>TEST?new Date(new Date(TEST).getTime()+Date.now()-T0):new Date();
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const plus=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)};
 const mins=d=>d.getHours()*60+d.getMinutes();
 const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-function sunset(s){ // דקות מחצות, שעון המכשיר
- const d=new Date(s+"T12:00:00"),n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),r=Math.PI/180,g=2*Math.PI/365*(n-1+.5);
- const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
- const dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
- const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(31.78*r)*Math.cos(dc))-Math.tan(31.78*r)*Math.tan(dc))/r;
- return Math.round(720-4*(35.22-ha)-eq-d.getTimezoneOffset())}
-function holy(s){const d=new Date(s+"T12:00:00");if(d.getDay()===6)return"שבת";
- try{const p=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric",month:"long"}).formatToParts(d),day=+p.find(x=>x.type==="day").value,m=p.find(x=>x.type==="month").value;
-  if({Tishri:[1,2,10,15,22],Nisan:[15,21],Sivan:[6]}[m]?.includes(day))return"חג"}catch(e){}return""}
-const lights=s=>sunset(s)-40,ends=s=>sunset(s)+45;
+const ZMAN=(()=>{// שעון ישראל, שבת וימים טובים: חישוב בקוד בלבד, בלי שום שירות חיצוני.
+// אותו קובץ בשתי האפליקציות (zaurov-os-app/src, family-money/src). כל שינוי נעשה בשניהם.
+//
+// שקט: מ-40 דקות לפני השקיעה (מנהג ירושלים, המוקדם ביותר) ועד 75 דקות אחריה (רבנו תם 72 ועוד מרווח).
+// כך זה נכון לכל מנהג ולכל מקום בארץ.
+// ימים טובים בישראל: ר"ה (יומיים), יו"כ, סוכות, שמחת תורה, פסח (ראשון ושביעי), שבועות. בלי חול המועד, חנוכה ופורים.
+
+const DAY = 864e5, MIN = 60e3;
+const LAT = 31.9, LON = 34.9;          // מרכז הארץ
+const CANDLES_MIN = 40;         // דקות לפני השקיעה
+const HAVDALA_MIN = 75;         // דקות אחרי השקיעה
+
+/* ---------- שעון ישראל (כולל שעון קיץ, לפי מסד אזורי הזמן המובנה) ---------- */
+const FMT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+function parts(t) { const o = {}; for (const p of FMT.formatToParts(new Date(t))) o[p.type] = p.value; return o; }
+function ilNow(t = Date.now()) {
+  const p = parts(t), day = `${p.year}-${p.month}-${p.day}`;
+  return { day, hm: `${p.hour}:${p.minute}`, min: +p.hour * 60 + +p.minute, wd: new Date(day + 'T00:00:00Z').getUTCDay() };
+}
+function ilOffset(t) { // בדקות
+  const p = parts(t);
+  return Math.round((Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(t / 1000) * 1000) / MIN);
+}
+// "2026-11-24" + "20:30" בשעון ישראל → רגע אמיתי (ms)
+function ilAt(day, hm) {
+  const wall = Date.parse(`${day}T${hm}:00Z`);
+  let t = wall - ilOffset(wall - 2 * 3600e3) * MIN;
+  t = wall - ilOffset(t) * MIN;
+  return t;
+}
+const addDay = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
+const dow = day => new Date(day + 'T00:00:00Z').getUTCDay();
+
+/* ---------- לוח עברי: רק מה שצריך ---------- */
+function elapsed(y) {
+  const months = Math.floor((235 * y - 234) / 19), p = 12084 + 13753 * months;
+  let d = months * 29 + Math.floor(p / 25920);
+  if ((3 * (d + 1)) % 7 < 3) d++;
+  return d;
+}
+function delay2(y) {
+  const a = elapsed(y - 1), b = elapsed(y), c = elapsed(y + 1);
+  return c - b === 356 ? 2 : b - a === 382 ? 1 : 0;
+}
+// א' בתשרי של שנה עברית, כמספר ימים מ-1.1.1970
+function rosh(y) { return 347995.5 + elapsed(y) + delay2(y) + 2 - 2440587.5; }
+const cache = new Map();
+function holidaysOf(gy) { // כל ימי החג שנופלים בשנה לועזית
+  if (cache.has(gy)) return cache.get(gy);
+  const m = new Map(), add = (n, name) => m.set(new Date(n * DAY).toISOString().slice(0, 10), name);
+  for (const y of [gy + 3760, gy + 3761]) {
+    const r = rosh(y), pesach = rosh(y + 1) - 163;
+    add(r, 'ראש השנה'); add(r + 1, 'ראש השנה'); add(r + 9, 'יום כיפור'); add(r + 14, 'סוכות'); add(r + 21, 'שמחת תורה');
+    add(pesach, 'פסח'); add(pesach + 6, 'שביעי של פסח'); add(pesach + 50, 'שבועות');
+  }
+  cache.set(gy, m); return m;
+}
+// null | 'שבת' | שם החג
+function holy(day) { return holidaysOf(+day.slice(0, 4)).get(day) || (dow(day) === 6 ? 'שבת' : null); }
+
+/* ---------- שקיעה (NOAA) ---------- */
+function sunset(day) {
+  const rad = Math.PI / 180, t0 = Date.parse(day + 'T12:00:00Z');
+  const jc = ((t0 / DAY + 2440587.5) - 2451545 + 4 / 24) / 36525; // בערך שעת השקיעה
+  const L = (280.46646 + jc * (36000.76983 + jc * 0.0003032)) % 360, M = 357.52911 + jc * (35999.05029 - 0.0001537 * jc);
+  const e = 0.016708634 - jc * (0.000042037 + 0.0000001267 * jc);
+  const C = Math.sin(M * rad) * (1.914602 - jc * (0.004817 + 0.000014 * jc)) + Math.sin(2 * M * rad) * (0.019993 - 0.000101 * jc) + Math.sin(3 * M * rad) * 0.000289;
+  const om = 125.04 - 1934.136 * jc, lam = L + C - 0.00569 - 0.00478 * Math.sin(om * rad);
+  const ob = 23 + (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60 + 0.00256 * Math.cos(om * rad);
+  const dec = Math.asin(Math.sin(ob * rad) * Math.sin(lam * rad)), y = Math.tan(ob * rad / 2) ** 2;
+  const eq = 4 / rad * (y * Math.sin(2 * L * rad) - 2 * e * Math.sin(M * rad) + 4 * e * y * Math.sin(M * rad) * Math.cos(2 * L * rad) - 0.5 * y * y * Math.sin(4 * L * rad) - 1.25 * e * e * Math.sin(2 * M * rad));
+  const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(LAT * rad) * Math.cos(dec)) - Math.tan(LAT * rad) * Math.tan(dec)) / rad;
+  return Date.parse(day + 'T00:00:00Z') + (720 - 4 * LON - eq + 4 * ha) * MIN;
+}
+
+/* ---------- חלונות שקט ---------- */
+const quietStart = day => sunset(addDay(day, -1)) - CANDLES_MIN * MIN;  // כניסת היום הקדוש
+const quietEnd = day => sunset(day) + HAVDALA_MIN * MIN;                // צאתו
+// האם עכשיו שבת או חג (כולל הכניסה והיציאה)
+function isQuiet(t = Date.now()) {
+  const d = ilNow(t).day;
+  for (const x of [d, addDay(d, 1)]) if (holy(x) && t >= quietStart(x) && t < quietEnd(x)) return true;
+  return false;
+}
+// כמה זמן עד כניסת השבת או החג הבאים (ms). 0 אם כבר בפנים.
+// משמש כתוקף להתראה, כדי שלא תגיע בשבת לטלפון שהיה כבוי.
+function untilQuiet(t = Date.now()) {
+  if (isQuiet(t)) return 0;
+  const d = ilNow(t).day;
+  for (let i = 0; i < 9; i++) { const x = addDay(d, i); if (holy(x)) { const s = quietStart(x); if (s > t) return s - t; } }
+  return 7 * DAY;
+}
+// סוג היום לתזכורות: 'in' כל היום קדוש (אין תזכורת) · 'eve' ערב שבת/חג · 'out' מוצאי שבת/חג · '' יום רגיל
+function dayKind(day) {
+  const h = holy(day), next = holy(addDay(day, 1));
+  if (h) return next ? 'in' : 'out';
+  return next ? 'eve' : '';
+}
+
+return{ilNow,holy,sunset,quietStart,quietEnd,addDay}})();
+// אותו חישוב כמו ב-Z: כניסה 40 דקות לפני השקיעה, יציאה 75 דקות אחריה, שעון ישראל. כאן נוסף תשעה באב (מהשקיעה, ונדחה ליום ראשון כשהוא בשבת).
+const av9=s=>{const w=new Date(s+"T12:00:00Z").getUTCDay();return w!==6&&ZMAN.holy(ZMAN.addDay(s,-112))==="פסח"||w===0&&ZMAN.holy(ZMAN.addDay(s,-113))==="פסח"};
+const holy=s=>ZMAN.holy(s)||(av9(s)?"תשעה באב":"");
+const lights=s=>{const n=ZMAN.addDay(s,1);return ZMAN.ilNow(holy(n)==="תשעה באב"?ZMAN.sunset(s):ZMAN.quietStart(n)).min};
+const ends=s=>ZMAN.ilNow(ZMAN.quietEnd(s)).min;
+const HOLY=h=>({"שבת":["שבת שלום","מוצאי שבת","השבת תצא"],"יום כיפור":["גמר חתימה טובה","מוצאי יום כיפור","הצום ייצא"],"תשעה באב":["תשעה באב","מוצאי הצום","הצום ייצא"]}[h]||["חג שמח","מוצאי החג","החג ייצא"]);
 
 /* ---------- פענוח ---------- */
 let KEY=null,TOKEN="";
@@ -112,7 +208,8 @@ function prepare(i){
  if(FILES.size>6){const k=[...FILES.keys()].find(k=>k!==i.id&&FILES.get(k).file);if(k)FILES.delete(k)}
  (async()=>{for(let n=0;n<3;n++)try{
    let b;const p=encPath(i);
-   if(p)b=(await encImg(p)).b;
+   if(i.vm){const res=await cached("media/"+i.vm+".enc");b=new Blob([await dec(new Uint8Array(await res.arrayBuffer()))],{type:"video/mp4"})}
+   else if(p&&!i.v)b=(await encImg(p)).b;
    else{const u=i.v?(self.CLOUD_TEST||CLOUD)+"/v/"+i.id:"https://lh3.googleusercontent.com/d/"+i.id+"=s0"+(i.r?"?r="+i.r:"");
     const C=self.caches?await caches.open("yair-media").catch(()=>null):null,ck=u+(i.r&&i.v?"?r="+i.r:"");const hit=C&&await C.match(ck);
     if(hit)b=await hit.blob();
@@ -124,7 +221,7 @@ function prepare(i){
    r.file=new File([b],"yair-status."+ext,{type:ty});r.err=false;tell();return}catch(e){if(n<2)await new Promise(s=>setTimeout(s,1200*(n+1)))}
   r.err=true;tell()})();return r}
 /* שומרים במכשיר רק את הקבצים של היום */
-async function tidy(keep){try{const C=await caches.open("yair-media"),ok=new Set(keep);for(const q of await C.keys()){const m=q.url.match(/(?:\/v\/|\/d\/)([\w-]{20,})/);if(m&&!ok.has(m[1]))await C.delete(q)}}catch(e){}}
+async function tidy(keep){try{const C=await caches.open("yair-media"),ok=new Set(keep),vk=new Set(ITEMS.filter(i=>i.vm&&!ok.has(i.id)).map(i=>i.vm));for(const q of await C.keys()){const m=q.url.match(/(?:\/v\/|\/d\/)([\w-]{20,})/),n=q.url.match(/media\/(\w+)\.enc/);if(m&&!ok.has(m[1])||n&&vk.has(n[1]))await C.delete(q)}}catch(e){}}
 function saveFile(f){const a=el("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 
 /* כפתור ההעלאה. done(sure): sure=true כשחלון השיתוף הושלם */
@@ -136,7 +233,8 @@ function upBtn(i,done){
    b.onclick=()=>{if(text)copyNow(text);b.disabled=true;self.sharing=true;navigator.share({files:[r.file]}).then(()=>done(true)).catch(e=>{if(e.name!=="AbortError"){saveFile(r.file);fall()}}).finally(()=>{b.disabled=false;setTimeout(()=>self.sharing=false,1500)})}}
   else if(r.file){t.textContent=i.v?"לשמור את הסרטון":"לשמור את התמונה";why.textContent="הדפדפן הזה לא משתף קבצים. שומרים, ומעלים מהגלריה בוואטסאפ.";b.onclick=()=>{if(text)copyNow(text);saveFile(r.file);fall()}}
   else if(r.err&&!navigator.onLine){t.textContent="אין קליטה כרגע";why.textContent="ברגע שתחזור הקליטה הכפתור ייפתח לבד.";b.disabled=true;addEventListener("online",()=>{b.isConnected&&wrap.replaceWith(upBtn(i,done))},{once:true})}
-  else if(r.err){const shared=i.t||i.g||i.m;t.textContent=shared?"להוריד את הקובץ":"לפתוח בדרייב";why.textContent=shared?"השיתוף הישיר לא הצליח הפעם. מורידים, ומעלים מהגלריה.":"הקובץ הזה פתוח רק דרך הדרייב שלך. שם: שיתוף, ואז וואטסאפ.";b.onclick=()=>{window.open(shared&&!i.g&&!i.m?dlink(i):drive(i),"_blank","noopener");fall()}}
+  else if(r.err){if(i.fx){t.textContent="לנסות שוב";why.textContent="הקובץ לא נטען. בודקים קליטה ומנסים שוב.";b.onclick=()=>{FILES.delete(i.id);wrap.replaceWith(upBtn(i,done))};return}
+   const shared=i.t||i.g||i.m;t.textContent=shared?"להוריד את הקובץ":"לפתוח בדרייב";why.textContent=shared?"השיתוף הישיר לא הצליח הפעם. מורידים, ומעלים מהגלריה.":"הקובץ הזה פתוח רק דרך הדרייב שלך. שם: שיתוף, ואז וואטסאפ.";b.onclick=()=>{window.open(shared&&!i.g&&!i.m?dlink(i):drive(i),"_blank","noopener");fall()}}
   else{t.textContent=(i.v?"מכין את הסרטון":"מכין את התמונה")+(i.v&&r.p?" "+Math.round(r.p*100)+"%":"");b.classList.add("load");b.style.setProperty("--p",(r.p*100)+"%");b.disabled=true;why.textContent=big?"קובץ גדול, זה ייקח קצת זמן.":"עוד רגע אפשר ללחוץ."}};
  const fall=()=>{if(wrap.querySelector(".did"))return;const d=ibtn("check","העליתי","did",()=>done(true));wrap.append(d)};
  r.subs.add(st);st();return wrap}
