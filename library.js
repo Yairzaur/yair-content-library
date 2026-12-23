@@ -10,7 +10,7 @@ function results(){const w=norm(q).split(" ").filter(Boolean);
  return view==="up"&&!q?l.sort((a,b)=>PUB[b.id]-PUB[a.id]):l.sort((a,b)=>(PUB[a.id]?1:0)-(PUB[b.id]?1:0)||(b.p||0)-(a.p||0)||(a.x?1:0)-(b.x?1:0)||b.d.localeCompare(a.d))}
 function shell(){root.textContent="";const s=el("div","srch"),f=el("label","fld"),i=el("input");i.type="search";i.placeholder="חיפוש: מילה, דובר, נושא";i.setAttribute("aria-label","חיפוש בספרייה");i.autocomplete="off";i.enterKeyHint="search";i.value=q;let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{q=i.value.trim();body()},140)};i.onkeydown=e=>{if(e.key==="Enter")i.blur()};f.append(ico("search"),i);s.append(f);root.append(s,el("div","",null));root.lastChild.id="body"}
 function body(){const b=$("body");b.textContent="";if(io)io.disconnect();shown=0;
- if(!q&&!cat){b.append(el("h1","h1","הספרייה"),el("p","sub","כאן מחפשים משהו מסוים. הטובים מופיעים ראשונים."));const g=el("div","cats");
+ if(!q&&!cat){b.append(el("h1","h1","הספרייה"),el("p","sub","כשמחפשים משהו מסוים."));const g=el("div","cats");
   Object.keys(CATS).forEach(c=>{const all=inCat(c);if(!all.length)return;const free=all.filter(i=>!PUB[i.id]),good=free.filter(i=>i.p&&!i.x).length,hasGood=all.some(i=>i.p);
    const x=btn("","ct",()=>go(c));x.append(el("b",null,CATS[c]),el("span",null,free.length?free.length+" עוד לא עלו":"הכול כבר עלה"));if(free.length<=10||hasGood&&good<=10)x.append(el("em",null,"עומד להיגמר"));g.append(x)});
   b.append(g);const up=Object.keys(PUB).filter(id=>BY.has(id)).length;if(up)b.append(btn("מה כבר עלה ("+up+")","quiet",()=>{cat="";view="up";q="";upAll()}));return}

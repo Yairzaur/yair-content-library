@@ -4,289 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="סטטוסים">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1320x2868.png">
 <title>צמיחה</title>
-<style>
-:root{--bg:#0b0b0d;--card:#151518;--line:#2a2824;--gold:#c9a45c;--gold2:#e6c886;--txt:#f2efe8;--mut:#9a958a;--ok:#6fbf8e}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(900px 400px at 50% -100px,#2a2213,var(--bg) 70%) no-repeat,var(--bg);color:var(--txt);font-family:"Segoe UI",Heebo,Arial,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
-main{max-width:520px;margin:auto;padding:14px 14px 60px}
-button,a.btn{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#1d1c1f;color:var(--txt);border-radius:12px;padding:11px 10px;font-size:14px;text-align:center;text-decoration:none;display:block}
-.tabs-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#151518;border:1px solid #2a2824;border-radius:14px;padding:4px;margin-bottom:12px}.tabs-nav a{text-align:center;padding:10px 4px;border-radius:10px;color:#9a958a;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}.tabs-nav a.on{background:#c9a45c;color:#14100a}
-h1{font-size:20px;color:var(--gold2);text-align:center;padding:2px 0 10px}
-.demo{background:#2a2213;border:1px dashed var(--gold);color:var(--gold2);border-radius:12px;font-size:12px;padding:8px 12px;margin-bottom:10px;text-align:center}
-#sec{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
-#sec button{flex:none;border-radius:999px;padding:9px 15px;background:var(--card);white-space:nowrap}
-#sec .on,.chips .on{background:var(--gold);color:#14100a;border-color:var(--gold);font-weight:700}
-.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
-.chips button{border-radius:999px;padding:7px 14px;font-size:13px;background:var(--card)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:11px}
-.card h3{font-size:16px;color:var(--gold2);line-height:1.35;margin-bottom:4px}
-.card p{font-size:13.5px;color:var(--mut);line-height:1.55}
-.card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
-.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#14100a;font-weight:700;font-size:14px;margin-inline-end:8px;flex:none}
-.pill{display:inline-block;border-radius:999px;font-size:12px;font-weight:700;padding:3px 11px;border:1px solid var(--line);color:var(--mut);background:#1d1c1f}
-.pill.idea{color:var(--mut)}.pill.building{color:var(--gold2);border-color:var(--gold)}.pill.live{color:#10170f;background:var(--ok);border-color:var(--ok)}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.kv div{background:#101012;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)}
-.kv b{display:block;color:var(--txt);font-size:14px;margin-top:2px;font-weight:600}
-.kv .w{grid-column:1/-1}
-.steps{list-style:none;margin-top:8px}
-.steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-top:1px solid #222;font-size:14px;line-height:1.5;cursor:pointer}
-.steps li i{flex:none;width:20px;height:20px;border:1.5px solid var(--gold);border-radius:6px;margin-top:2px;display:grid;place-items:center;font-style:normal;font-size:13px;color:#14100a}
-.steps li.d{color:var(--mut);text-decoration:line-through}.steps li.d i{background:var(--gold)}
-.copy{background:linear-gradient(180deg,var(--gold2),var(--gold))!important;border:0!important;color:#14100a!important;font-weight:700;padding:10px 14px!important}
-.ghost{background:none!important}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.acts .wide{grid-column:1/-1}
-.ph{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
-.ph.now{border-color:var(--gold)}
-.ph .d{flex:none;text-align:center;min-width:74px;color:var(--gold2);font-weight:700;font-size:13px;line-height:1.4}
-.ph .t{flex:1;font-size:14px}.ph .t small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
-.pre{white-space:pre-wrap;font-size:13.5px;color:#cfcabd;line-height:1.6;background:#101012;border-radius:10px;padding:10px;margin-top:8px;unicode-bidi:plaintext;max-height:4.8em;overflow:hidden}
-.pre.open{max-height:none}
-.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:11.5px;color:var(--mut)}
-.sum b{display:block;font-size:18px;color:var(--gold2);margin-bottom:2px}
-.sub{font-size:12.5px;color:var(--mut);font-weight:600;margin:16px 2px 8px;letter-spacing:.4px}
-.empty{color:var(--mut);text-align:center;padding:26px;font-size:14px}
-#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:14px;right:14px;max-width:430px;margin:auto;background:var(--gold);color:#14100a;padding:12px 16px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;z-index:9}
-#toast.show{opacity:1}
-.wait{border-color:var(--gold);background:linear-gradient(180deg,#1d1810,var(--card))}
-.wl{margin:8px 18px 0 0;font-size:13.5px;line-height:1.6;color:#d8d3c6}.wl li{margin-bottom:6px}
-.waitc{border-color:#4a3d1f}.miss{font-size:12px;color:var(--gold2);background:#2a2213;border-radius:8px;padding:6px 10px;margin-top:8px;line-height:1.5}
-.day{border-top:1px solid #222;padding:9px 0}.day .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.day p{font-size:13px;margin-top:3px}
-.bigsum{font-size:30px;font-weight:700;color:var(--gold2);margin:2px 0 6px}
-.bar{height:6px;background:#222;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
-.stp{display:grid;grid-template-columns:1fr auto 84px auto;gap:6px;align-items:center;margin-top:9px;font-size:13px;color:var(--mut)}
-.stp input{width:100%;background:#101012;border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:16px;padding:9px 4px;text-align:center;font-family:inherit}
-.stp button{padding:8px 13px}.sb{color:var(--gold2)}
-.gal{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
-.gi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}.gi img{width:100%;border-radius:8px;display:block;background:#000;min-height:120px}.gi p{font-size:13px;color:var(--gold2);text-align:center;margin:6px 0 0}
-.gi .acts{grid-template-columns:1fr 1fr;margin-top:8px}.gi button{padding:9px 4px;font-size:13px}
-.dec{border-top:1px solid #2a2418;padding:9px 0}.dec:first-of-type{border-top:0}.dec b{font-size:14px;color:var(--txt)}.dec p{font-size:13px;color:var(--mut);margin-top:3px}.dec .dw{color:var(--gold2)}
-[hidden]{display:none!important}
-</style>
+<link rel="stylesheet" href="app.css?v=ad55bad274">
 </head>
-<body>
-<main>
-<nav class="tabs-nav"><a href="index.html">לפרסום</a><a href="library.html">הספרייה</a><a href="growth.html" class="on">💰 צמיחה</a></nav>
-<h1>צמיחה</h1>
-<div id="demo" class="demo" hidden>נתוני דמה. הנתונים האמיתיים יחליפו אותם אוטומטית בבנייה הבאה.</div>
-<div id="sec"></div>
-<div id="body"></div>
-</main>
-<div id="toast"></div>
-<script>
-const SECS=[["week","השבוע עושים"],["prod","מוצרים ורעיונות"],["offers","הגדלת הסל"],["funnel","משפך חודשי"],["part","שותפים"],["mil","הדרך למיליון"]];
-const ST={idea:"רעיון",building:"בבנייה",live:"חי"},KIND={email:"מייל",status:"סטטוס",message:"וואטסאפ",script:"תסריט",objection:"התנגדות",page:"דף"},OT={bump:"תוספת בדף התשלום",post:"הצעה אחרי הרכישה",low:"הצעה זולה",sub:"מנוי"};
-let KEYP=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
-async function gimg(n){const raw=new Uint8Array(await (await fetch("gimg/"+n+"?v="+Date.now())).arrayBuffer());return new Blob([await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},await KEYP,raw.slice(12))],{type:"image/jpeg"})}
-let G=null,sec="week",pf="all",ff="all";
-const $=id=>document.getElementById(id);
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const btn=(x,c,fn)=>{const b=el("button",c,x);b.onclick=fn;return b};
-const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let tm;function toast(t){const b=$("toast");b.textContent=t;b.className="show";clearTimeout(tm);tm=setTimeout(()=>b.className="",1500)}
-function copy(t){const done=()=>toast("הועתק");
- const old=()=>{const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();done()};
- navigator.clipboard?navigator.clipboard.writeText(t).then(done,old):old()}
-const link=(x,href,c)=>{const a=el("a","btn "+(c||""),x);a.href=href;a.target="_blank";a.rel="noopener";return a};
-const dd=s=>{const[y,m,d]=s.split("-");return +d+"."+ +m};
-const days=s=>Math.round((new Date(s+"T00:00:00")-new Date(new Date().toDateString()))/864e5);
-const money=n=>typeof n==="number"?n.toLocaleString("he-IL")+" ₪":(n||"—");
-
-function docView(d,open){const c=el("div","card"+(open?" wait":"")),h=el("h3",null,d.title);c.append(h);
- if(d.alert){const w=el("div","pre open",d.alert);w.style.cssText="border:2px solid var(--gold);background:rgba(212,175,55,.12);font-weight:700;padding:10px;margin:8px 0";c.append(w)}
- const body=el("div","doc");body.style.display=open?"block":"none";
- d.blocks.forEach(x=>{if(x.t==="h")body.append(el("div","sub",x.x));else if(x.t==="q"){const q=el("div","pre open",x.x);q.style.cssText="border-right:3px solid var(--gold);padding:8px 10px;margin:6px 0";body.append(q)}
-  else if(x.t==="row"){const r=el("div","row");r.append(el("span",null,x.k),el("b",null,x.v));body.append(r)}
-  else if(x.t==="li"){const p=el("p",null,"• "+x.x);if(x.d)p.style.marginInlineStart="16px";body.append(p)}else body.append(el("p",null,x.x))});
- c.append(body);const a=el("div","acts");
- if(!open)a.append(btn("פתח","ghost",e=>{const o=body.style.display==="none";body.style.display=o?"block":"none";e.target.textContent=o?"סגור":"פתח"}));
- a.append(btn("העתק","copy",()=>copy(d.text)));c.append(a);return c}
-
-function week(b){
- (G.pinned||[]).forEach(d=>{b.append(el("div","sub","📌 היום"));b.append(docView(d,true))});
- const done=ls("gw",{});
- (G.week||[]).forEach((w,wi)=>{const c=el("div","card"),h=el("h3");h.append(el("span","num",wi+1),w.title);c.append(h);
-  if(w.why)c.append(el("p",null,w.why));
-  const u=el("ul","steps");(w.steps||[]).forEach((s,si)=>{const k=wi+"_"+si,li=el("li",done[k]?"d":"");const i=el("i",null,done[k]?"✓":"");li.append(i,el("span",null,s));
-   li.onclick=()=>{const d=ls("gw",{});d[k]?delete d[k]:d[k]=1;put("gw",d);render()};u.append(li)});
-  c.append(u);
-  const a=el("div","acts");a.append(btn("העתק את הצעדים","wide ghost",()=>copy(w.title+"\n"+(w.steps||[]).map((s,i)=>(i+1)+". "+s).join("\n"))));c.append(a);b.append(c)});
- if((G.locked||[]).includes("week"))lockedCard(b,"המשימות של השבוע");else if(!(G.week||[]).length)b.append(el("div","empty","אין עדיין משימות לשבוע"))}
-
-function prod(b){
- if((G.locked||[]).includes("prod"))return lockedCard(b,"מוצרים ורעיונות");
- const ov=ls("gp",{}),list=(G.products||[]).map(p=>({...p,status:ov[p.id]||p.status||"idea"}));
- if((G.ladder||[]).length){b.append(el("div","sub","סולם המוצרים"));const c=el("div","card");
-  G.ladder.forEach((l,i)=>{const r=el("div","row");r.style.marginTop=i?"8px":"0";r.append(el("span",null,(i+1)+". "+l.name),el("b",null,money(l.price)));c.append(r)});b.append(c)}
- const ch=el("div","chips");[["all","הכל"],["idea","רעיון"],["building","בבנייה"],["live","חי"]].forEach(([k,v])=>ch.append(btn(v+" ("+(k==="all"?list.length:list.filter(p=>p.status===k).length)+")",k===pf?"on":"",()=>{pf=k;render()})));b.append(ch);
- const l=list.filter(p=>pf==="all"||p.status===pf);
- l.forEach(p=>{const c=el("div","card"),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,p.name));
-  const pill=el("button","pill "+p.status,ST[p.status]);pill.title="לחיצה מחליפה סטטוס";pill.onclick=()=>{const o=ls("gp",{}),n={idea:"building",building:"live",live:"idea"}[p.status];o[p.id]=n;put("gp",o);render()};r.append(pill);c.append(r);
-  const kv=el("div","kv");[["מחיר",p.price],["פוטנציאל",p.potential],["כמה עבודה",p.effort]].forEach(([k,v])=>{const d=el("div",null,k);d.append(el("b",null,typeof v==="number"?money(v):(v||"—")));kv.append(d)});
-  const f=el("div","w","צעד ראשון");f.append(el("b",null,p.first_step||"—"));kv.append(f);c.append(kv);
-  if(p.first_step)c.append(btn("העתק צעד ראשון","ghost",()=>copy(p.first_step)));b.append(c)});
- if(!l.length)b.append(el("div","empty","אין מוצרים בסטטוס הזה"))}
-
-function offers(b){
- if((G.locked||[]).includes("offers"))return lockedCard(b,"הגדלת הסל");
- const g={};(G.offers||[]).forEach(o=>(g[o.type]=g[o.type]||[]).push(o));
- Object.keys(OT).concat(Object.keys(g).filter(k=>!OT[k])).forEach(k=>{if(!g[k])return;b.append(el("div","sub",OT[k]||k));
-  g[k].forEach(o=>{const c=el("div","card"),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,o.title),el("b",null,o.price!=null?money(o.price):""));c.append(r);
-   if(o.desc)c.append(el("p",null,o.desc));
-   if(o.copy){c.append(el("div","pre open",o.copy));c.append(btn("העתק נוסח","copy wide",()=>copy(o.copy)))}
-   b.append(c)})});
- if(!(G.offers||[]).length)b.append(el("div","empty","אין עדיין הצעות"))}
-
-function funnel(b){
- const F=G.funnel||{};
- if((F.waiting||[]).length){const c=el("div","card wait");c.append(el("h3",null,"⏳ מחכה ליאיר"));const u=el("ol","wl");F.waiting.forEach(w=>u.append(el("li",null,w)));c.append(u);b.append(c)}
-
- (G.funnel_images||[]).forEach(gr=>{b.append(el("div","sub","תמונות · "+gr.title+" · "+gr.sub+" · קריאה לפעולה: "+gr.cta));const g=el("div","gal");
-  gr.items.forEach(im=>{if(im.wait){const c=el("div","gi");c.append(el("p",null,im.title+" · ⏳ מתעדכן"));g.append(c);return}const c=el("div","gi"),i=el("img");i.alt=im.title;i.loading="lazy";c.append(i,el("p",null,im.title));let bl=null;
-   gimg(im.file).then(x=>{bl=x;i.src=URL.createObjectURL(x)}).catch(()=>{});
-   const a=el("div","acts");a.append(btn("הורד","",()=>{if(!bl)return;const l=el("a");l.href=URL.createObjectURL(bl);l.download="yair-"+(im.fn||im.code)+".jpg";document.body.append(l);l.click();l.remove()}),
-    btn("שתף","copy",()=>{if(!bl)return;const f=new File([bl],"yair-"+im.code+".jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast("השיתוף לא נתמך כאן, אפשר להוריד")}));c.append(a);g.append(c)});b.append(g)});
- b.append(el("div","sub","מחזור "+(F.cycle||"")));
- (F.phases||[]).forEach(p=>{const a=days(p.from),z=days(p.to),now=a<=0&&z>=0,r=el("div","ph"+(now?" now":""));
-  const t=el("div","t",p.name);t.append(el("small",null,now?"קורה עכשיו":a>0?"בעוד "+a+" ימים":"עבר"));if(p.note)t.append(el("small",null,p.note));
-  r.append(el("div","d",dd(p.from)+(p.to!==p.from?" – "+dd(p.to):"")),t,el("span","pill "+(p.ready?"live":"idea"),p.ready?"מוכן":"מחכה"));b.append(r)});
- if((F.schedule||[]).length){const c=el("div","card"),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,"לוח הימים"));
-  const lst=el("div");lst.hidden=true;
-  F.schedule.forEach(d=>{const x=el("div","day");const h=el("div","dh");h.append(el("b",null,d.date+" · "+d.day),el("span","pill",d.stage));x.append(h);
-   [["✉️",d.email],["📱",d.status],["💬",d.wa]].forEach(([i,v])=>{if(v)x.append(el("p",null,i+" "+v))});if(!d.email&&!d.status&&!d.wa)x.append(el("p",null,"אין פעילות"));lst.append(x)});
-  const tg=btn("הצג","ghost",()=>{lst.hidden=!lst.hidden;tg.textContent=lst.hidden?"הצג":"הסתר"});tg.style.flex="none";r.append(tg);c.append(r,lst);b.append(c)}
- const items=F.items||[],kinds=["all",...Object.keys(KIND).filter(k=>items.some(i=>i.kind===k))];
- const ch=el("div","chips");kinds.forEach(k=>ch.append(btn(k==="all"?"הכל ("+items.length+")":KIND[k]+" ("+items.filter(i=>i.kind===k).length+")",k===ff?"on":"",()=>{ff=k;render()})));b.append(ch);
- items.filter(i=>ff==="all"||i.kind===ff).forEach(i=>{const c=el("div","card"+(i.ready===false?" waitc":"")),r=el("div","row");r.style.marginTop="0";
-  r.append(el("h3",null,i.title),el("span","pill "+(i.ready===false?"building":"live"),i.ready===false?"מחכה ליאיר":"מוכן"));c.append(r);
-  const meta=[KIND[i.kind]||"",i.group||"",i.when||""].filter(Boolean).join(" · ");if(meta)c.append(el("p",null,meta));
-  if((i.missing||[]).length)c.append(el("div","miss","חסר: "+i.missing.join(" · ")));
-  if(i.subject)c.append(el("p",null,"נושא: "+i.subject));
-  const pre=el("div","pre",i.kind==="page"?"קוד HTML מוכן להדבקה ("+(i.text||"").length+" תווים)":(i.text||""));c.append(pre);
-  const a=el("div","acts");
-  if(i.kind!=="page")a.append(btn("הצג הכל","ghost",e=>{pre.classList.toggle("open");e.target.textContent=pre.classList.contains("open")?"הסתר":"הצג הכל"}));
-  a.append(btn(i.subject?"העתק גוף":i.kind==="page"?"העתק HTML":"העתק","copy"+(i.kind==="page"?" wide":""),()=>copy(i.text||"")));
-  if(i.subject)a.append(btn("העתק נושא","wide ghost",()=>copy(i.subject)));
-  c.append(a);b.append(c)});
- if(!items.length)b.append(el("div","empty","אין עדיין חומרים למשפך"))}
-
-
-function evalE(e,vals){const env={};e.inputs.forEach(i=>env[i.id]=+(vals[i.id]!=null?vals[i.id]:i.value)||0);
- e.formulas.forEach(f=>{let r=0;try{if(/^[\w\s+\-*\/().]+$/.test(f.expr))r=Function(...Object.keys(env),"return ("+f.expr+")")(...Object.values(env));if(!isFinite(r))r=0}catch(x){r=0}env[f.id]=r});return env}
-function milRich(b,M){
- const nf=n=>Math.round(n).toLocaleString("he-IL");
- let si=(+ls("gms",3))-1;if(!M.stages[si])si=0;const st=M.stages[si],ov=ls("gm2",{});
- const key=(eid,iid)=>si+"|"+eid+"|"+iid;
- const valsOf=e=>{const o={};e.inputs.forEach(i=>{const k=key(e.id,i.id);o[i.id]=ov[k]!=null?ov[k]:((st.preset[e.id]||{})[i.id]!=null?st.preset[e.id][i.id]:i.value)});return o};
- const w=el("div","card wait");w.append(el("p",null,M.meta.definition||""));if(M.meta.warning)w.append(el("p","dw","⚠ "+M.meta.warning));b.append(w);
- const ch=el("div","chips");M.stages.forEach((x,i)=>ch.append(btn(x.title,i===si?"on":"",()=>{put("gs2",1);put("gms",i+1);render()})));b.append(ch);
- const top=el("div","card wait");top.append(el("p",null,"מחזור חודשי כולל מע״מ"));const big=el("div","bigsum");top.append(big);const sub=el("p"),sub2=el("p");top.append(sub,sub2);
- const bar=el("div","bar"),fill=el("i");bar.append(fill);top.append(bar);b.append(top);
- const sums=[];
- const upd=()=>{let rv=0,pf=0;M.engines.forEach(e=>{const r=evalE(e,valsOf(e));rv+=Math.round(r.revenue||0);pf+=Math.round(r.profit||0)});
-  rv=Math.round(rv);big.textContent=money(rv);const gap=M.target-rv;sub.textContent=(gap>0?"חסר למיליון: "+money(gap):"עברנו את המיליון ב-"+money(-gap));sub2.textContent="רווח אחרי הוצאות קבועות ("+money(st.fixed||0)+"): "+money(Math.round(pf-(st.fixed||0)))+" · רווח תרומה: "+money(Math.round(pf));fill.style.width=Math.min(100,rv/M.target*100)+"%";
-  sums.forEach(f=>f())};
- const c0=el("div","card");c0.append(el("h3",null,"תוכנית "+st.title));if(st.why)c0.append(el("p",null,st.why));
- [["מחזור לפי התוכנית",money(st.revenue)],["רווח אחרי הוצאות קבועות "+money(st.fixed),money(st.profit)],["תקציב שיווק",money(st.marketing)],["הופעות בחודש",st.shows],["צוות",st.team]].forEach(([k,v])=>{if(v==null||v==="")return;const r=el("div","row");r.append(el("span",null,k),el("b",null,String(v)));c0.append(r)});
- (st.steps||[]).forEach(x=>c0.append(el("p","dw","מעבר לשלב הבא: "+x)));b.append(c0);
- b.append(el("div","sub","המנועים · הזיזו מספרים ותראו מה קורה"));
- M.engines.forEach(e=>{const c=el("div","card"),res=el("div","row"),rb=el("b");const rest=el("div","dw");
-  c.append(el("h3",null,e.name));
-  const refresh=()=>{const r=evalE(e,valsOf(e)),on=(r.revenue||0)>0;rb.textContent=money(r.revenue||0);
-   rest.textContent=on?e.formulas.filter(f=>f.id!=="revenue").map(f=>f.label+": "+(f.unit==="%"?Math.round(r[f.id]*10)/10+"%":f.unit==="₪"?money(Math.round(r[f.id])):nf(r[f.id])+" "+(f.unit||""))).join(" · "):"לא נספר בשלב הזה";};
-  sums.push(refresh);
-  const shown=e.inputs.filter(i=>["price","units","rate","ticket","seats","group","groups_per_year"].includes(i.id)),more=e.inputs.filter(i=>!shown.includes(i));
-  const mk=(i,host)=>{const wv=el("div","stp"),inp=el("input");inp.type="number";inp.inputMode="decimal";inp.value=valsOf(e)[i.id];
-   const step=Math.max(i.unit==="%"?1:1,Math.round((i.max-i.min)/50)||1);
-   const set=v=>{v=Math.max(0,v);inp.value=v;ov[key(e.id,i.id)]=v;put("gm2",ov);refresh();upd()};
-   inp.oninput=()=>set(+inp.value||0);wv.append(el("span",null,i.label+(i.source==="הערכה"?" *":"")),btn("−","",()=>set((+inp.value||0)-step)),inp,btn("+","",()=>set((+inp.value||0)+step)));host.append(wv)};
-  shown.forEach(i=>mk(i,c));
-  if(more.length){const d=el("div","pre");d.style.display="none";more.forEach(i=>mk(i,d));c.append(btn("עוד הנחות ("+more.length+")","ghost",ev=>{const o=d.style.display==="none";d.style.display=o?"block":"none";ev.target.textContent=o?"הסתר הנחות":"עוד הנחות ("+more.length+")"}),d)}
-  res.append(el("span",null,"מחזור לחודש"),rb);c.append(res,rest);refresh();b.append(c)});
- upd();
- b.append(el("div","dw","* הערכה שלנו, לא נתון מאומת"));
- b.append(btn("אפס לברירת המחדל","ghost",()=>{put("gm2",{});render()}));
- if(M.sens.length){b.append(el("div","sub","מה אם משהו לא הולך כמתוכנן"));const c=el("div","card");M.sens.forEach((x,i)=>{const r=el("div","row");r.style.marginTop=i?"8px":"0";r.append(el("span",null,x.case),el("b",null,money(x.revenue)));c.append(r)});b.append(c)}
- if((G.move_docs||[]).length){b.append(el("div","sub","מהלך ראשון · החומרים"));G.move_docs.forEach(d=>b.append(docView(d,false)))}
- const D=M.decision;if(D&&D.first){b.append(el("div","sub","מה עושים קודם"));const c=el("div","card");
-  [["קודם",D.first],["במקביל",D.parallel],["אחר כך",D.second],["ממשיכים כמו היום",(D.keep||[]).join(" · ")],["אחר כך, לא עכשיו",(D.later||[]).join(" · ")]].forEach(([k,v])=>{if(!v)return;const r=el("div","row");r.append(el("span",null,k),el("b",null,v));c.append(r)});
-  if(D.weakest)c.append(el("p","dw","ההנחה הכי חלשה: "+D.weakest));b.append(c)}
-}
-
-function lockedCard(b,what){const c=el("div","card wait");c.append(el("b",null,"⏳ מתעדכן"),el("p",null,what+" בתיקון. יתעדכן כאן כשיהיה מוכן."));b.append(c)}
-function mil(b){
- if((G.million||{}).locked){lockedCard(b,"המחשבון והתוכנית");if((G.move_docs||[]).length){b.append(el("div","sub","מהלך ראשון · החומרים"));G.move_docs.forEach(d=>b.append(docView(d,false)))}return}
- if((G.million||{}).rich)return milRich(b,G.million);
- const M=G.million||{engines:[],stages:[],target:1000000},ov=ls("gm",{});
- const val=(e,k)=>ov[e.id]&&ov[e.id][k]!=null?ov[e.id][k]:e[k];
- const sum=()=>M.engines.reduce((s,e)=>s+(+val(e,"qty")||0)*(+val(e,"price")||0),0);
- if(M.demo){const d=el("div","demo","מחכה ל-model.json של התוכנית. אלה מנועים לדוגמה.");b.append(d)}
- const top=el("div","card wait"),need=Math.round(M.target/12);
- top.append(el("p",null,"סכום חודשי"));const big=el("div","bigsum");top.append(big);
- const sub=el("p");top.append(sub);const bar=el("div","bar");const fill=el("i");bar.append(fill);top.append(bar);b.append(top);
- const upd=()=>{const m=sum();big.textContent=money(m);sub.textContent="בשנה: "+money(m*12)+" · יעד "+money(M.target)+" = "+money(need)+" לחודש";fill.style.width=Math.min(100,m*12/M.target*100)+"%"};
- M.engines.forEach(e=>{const c=el("div","card"),sb=el("b","sb");c.append(el("h3",null,e.name));if(e.note)c.append(el("p",null,e.note));
-  const mk=(lab,k,step)=>{const w=el("div","stp"),inp=el("input");inp.type="number";inp.inputMode="decimal";inp.value=val(e,k);
-   const set=v=>{v=Math.max(0,v);inp.value=v;const o=ls("gm",{});(o[e.id]=o[e.id]||{})[k]=v;put("gm",o);ov[e.id]=o[e.id];sb.textContent=money((+val(e,"qty")||0)*(+val(e,"price")||0));upd()};
-   inp.oninput=()=>set(+inp.value||0);w.append(el("span",null,lab),btn("−","",()=>set((+inp.value||0)-step)),inp,btn("+","",()=>set((+inp.value||0)+step)));return w};
-  c.append(mk(e.unit||"כמות","qty",1),mk("מחיר ליחידה (₪)","price",k=>k));
-  c.lastChild.querySelectorAll("button").forEach((x,i)=>x.onclick=()=>{const inp=c.lastChild.querySelector("input"),st=Math.max(10,Math.round((+inp.value||0)*0.1/10)*10);inp.value=Math.max(0,(+inp.value||0)+(i?st:-st));inp.oninput()});
-  const r=el("div","row");sb.textContent=money((+val(e,"qty")||0)*(+val(e,"price")||0));r.append(el("span",null,"סה״כ לחודש"),sb);c.append(r);b.append(c)});
- upd();
- b.append(btn("אפס לברירת המחדל","ghost",()=>{put("gm",{});render()}));
- if((M.stages||[]).length){b.append(el("div","sub","שלבים"));const done=ls("gmd",{});
-  M.stages.forEach((st,si)=>{const c=el("div","card"),h=el("h3");h.append(el("span","num",si+1),st.title);c.append(h);if(st.why)c.append(el("p",null,st.why));
-   if((st.steps||[]).length){const u=el("ul","steps");st.steps.forEach((x,xi)=>{const k=si+"_"+xi,li=el("li",done[k]?"d":"");li.append(el("i",null,done[k]?"✓":""),el("span",null,x));li.onclick=()=>{const d=ls("gmd",{});d[k]?delete d[k]:d[k]=1;put("gmd",d);render()};u.append(li)});c.append(u)}
-   else if(st.text)c.append(el("div","pre open",st.text));b.append(c)})}
- else b.append(el("div","empty","השלבים יופיעו כשתוכנית.md תגיע"))}
-
-function part(b){
-
- const X=G.partner_extra||{};
- if((X.decisions||[]).length){const c=el("div","card wait");c.append(el("h3",null,"⏳ החלטות שמחכות ליאיר"));
-  X.decisions.forEach(d=>{const r=el("div","dec");const h=el("b",null,d.n+". "+d.title);r.append(h,el("p",null,"המלצה: "+d.rec),el("p","dw","מתי: "+d.when));c.append(r)});
-  if((X.tomorrow||[]).length){c.append(el("div","sub","מה עושים מחר"));const u=el("ol","wl");X.tomorrow.forEach(w=>u.append(el("li",null,w)));c.append(u)}b.append(c)}
- if((X.outreach||[]).length){b.append(el("div","sub","הודעות פנייה לחברים"));
-  X.outreach.forEach(i=>{const c=el("div","card"+(i.ready===false?" waitc":"")),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,i.title),el("span","pill "+(i.ready===false?"building":"live"),i.ready===false?"למלא":"מוכן"));c.append(r);
-   if((i.missing||[]).length)c.append(el("div","miss","למלא: "+i.missing.join(" · ")));
-   const pre=el("div","pre",i.text);c.append(pre);const a=el("div","acts");
-   a.append(btn("הצג הכל","ghost",e=>{pre.classList.toggle("open");e.target.textContent=pre.classList.contains("open")?"הסתר":"הצג הכל"}),btn("העתק","copy",()=>copy(i.text)));c.append(a);b.append(c)})}
- if((X.docs||[]).length){b.append(el("div","sub","ההסכם לשליחה לחבר שמסכים"));X.docs.forEach(d=>b.append(docView(d,false)))}
- b.append(el("div","sub","השותפים")); const P=G.partners||[],sales=P.reduce((s,p)=>s+(+p.sales||0),0),due=P.reduce((s,p)=>s+(+p.commission||0),0);
- const s=el("div","sum");[[P.length,"שותפים"],[sales,"מכירות"],[money(due),"עמלות"]].forEach(([n,l])=>{const d=el("div",null,l);d.prepend(el("b",null,n));s.append(d)});b.append(s);
- P.forEach(p=>{const c=el("div","card"),r=el("div","row");r.style.marginTop="0";r.append(el("h3",null,p.name),el("span","pill "+(p.status==="active"||p.status==="פעיל"?"live":"idea"),p.status_label||p.status||"—"));c.append(r);
-  const kv=el("div","kv");[["קוד",p.code],["מכירות",p.sales],["עמלה",money(p.commission)],["אחוז עמלה",p.rate!=null?p.rate+"%":"—"]].forEach(([k,v])=>{const d=el("div",null,k);d.append(el("b",null,v==null?"—":String(v)));kv.append(d)});c.append(kv);
-  const a=el("div","acts");
-  if(p.portal){a.append(link("פתח פורטל",p.portal,"copy"),btn("העתק קישור פורטל","ghost",()=>copy(p.portal)))}else a.append(el("div","wide empty","אין עדיין פורטל לשותף הזה"));
-  if(p.code)a.append(btn("העתק קוד","wide ghost",()=>copy(p.code)));
-  c.append(a);b.append(c)});
- if(G.partners_economics&&G.partners_economics.length){b.append(el("div","sub","כלכלת שותפים"));const c=el("div","card");G.partners_economics.forEach((e,i)=>{const r=el("div","row");r.style.marginTop=i?"8px":"0";r.append(el("span",null,e.k),el("b",null,e.v));c.append(r)});b.append(c)}
- if(!P.length)b.append(el("div","empty","אין עדיין שותפים"))}
-
-function render(){
- const s=$("sec");s.textContent="";SECS.forEach(([k,v])=>s.append(btn(v,k===sec?"on":"",()=>{sec=k;put("gs",k);render();scrollTo(0,0)})));
- const b=$("body");b.textContent="";({week,prod,offers,funnel,part,mil})[sec](b);$("demo").hidden=!G.demo}
-async function boot(){
- try{
-  let k=(location.hash.match(/k=([\w-]+)/)||[])[1];
-  try{if(k)localStorage.setItem("lk",k);else k=localStorage.getItem("lk")}catch(e){}
-  if(!k)throw 0;
-  const bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-  const raw=bin(await (await fetch("growth.enc?v="+Date.now())).text());
-  const key=await crypto.subtle.importKey("raw",bin(k.replace(/-/g,"+").replace(/_/g,"/")),"AES-GCM",false,["decrypt"]);KEYP=Promise.resolve(key);
-  G=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12))));
-  try{const s=localStorage.getItem("gs");if(s&&SECS.some(x=>x[0]===JSON.parse(s)))sec=JSON.parse(s)}catch(e){}
-  render();
- }catch(e){$("body").append(el("div","empty","הקישור לא תקין. יש לפתוח את הקישור המלא שנשלח."))}
-}
-document.querySelectorAll(".tabs-nav a").forEach(a=>a.addEventListener("click",()=>{a.href=a.getAttribute("href").split("#")[0]+location.hash}));
-boot();
-</script>
+<body><main id="app"><div class="top"></div><div class="sk"><svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-label="נטען"><path d="M12 3.5l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.5l-5.2 2.9L8 13.6l-4.4-4 5.9-.7z"/></svg></div></main>
+<script src="core.js?v=ad55bad274"></script>
+<script src="growth.js?v=ad55bad274"></script>
 </body>
 </html>
