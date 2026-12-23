@@ -138,7 +138,7 @@ function milRich(b,M){
   if(D.weakest)c.append(el("p","dw","ההנחה הכי חלשה: "+D.weakest));b.append(c)}
 }
 function part(b){
- if(iso(now())<"2027-01-08"){const n=el("section","note");n.style.margin="0 0 12px";n.append(ico("hour"));const t=el("div");t.append(el("b",null,"עוד לא שולחים"),el("p",null,"השותפים מתחילים רק אחרי מחזור ינואר, לא לפני 8.1."));n.append(t);b.append(n)}
+ if(iso(now())<"2027-01-10"){const n=el("section","note");n.style.margin="0 0 12px";n.append(ico("hour"));const t=el("div");t.append(el("b",null,"עוד לא שולחים"),el("p",null,"השותפים מתחילים רק אחרי מחזור ינואר, מ-10.1."));n.append(t);b.append(n)}
 
  const X=G.partner_extra||{};
  if((X.decisions||[]).length)acc(b,"החלטות שמחכות לך",X.decisions.length+" החלטות, עם המלצה לכל אחת",b=>{const c=el("div","card");
