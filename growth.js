@@ -17,7 +17,9 @@ function moveCard(){const W=moves(),m=move(),c=el("section","hero mv");
  if(!m){if(!W.length)return null;const f=el("section","blank fin");f.append(ico("today"),el("h1",null,"המהלך נסגר"),el("p",null,"כל הצעדים בוצעו. מהלך חדש יופיע כאן."));return f}
  const d=ls("gw",{}),S=m.w.steps||[],n=S.findIndex((s,j)=>!d[mk(m.i,j)]),b=el("div","hbody");
  b.append(el("p","kick","המהלך של השבוע"),el("h1",null,m.w.title));if(m.w.why)b.append(el("p","sub",m.w.why));
- const nx=el("div","nxt");nx.append(el("small",null,"הצעד הבא"+(S.length>1?" · "+(n+1)+" מתוך "+S.length:"")),el("b",null,S[n]));b.append(nx);
+ const nx=el("div","nxt");nx.append(el("small",null,"הצעד הבא"+(S.length>1?" · "+(n+1)+" מתוך "+S.length:"")),el("b",null,S[n]));const hint=(m.w.hints||{})[n],lk=(m.w.links||{})[n]||[];if(hint)nx.append(el("small",null,hint));b.append(nx);
+ // הכלל: אם צריך לפתוח משהו בשביל הצעד, הכפתור נמצא כאן
+ if(lk.length){const g=el("div","go"+(lk.length>1?" g2":""));lk.forEach(x=>{if(x.u[0]==="#"){g.append(btn(x.t,"",()=>open_(x.u.slice(1))));return}const own=!/^https:/.test(x.u),a=el("a","",x.t);a.href=own?x.u+(location.hash||""):x.u;if(!own){a.target="_blank";a.rel="noopener"}g.append(a)});b.append(g)}
  b.append(ibtn("check","בוצע","gold big",()=>{const o=ls("gw",{});o[mk(m.i,n)]=1;put("gw",o);const go=()=>{redraw();toast(n+1<S.length?"יופי. הצעד הבא מחכה":"המהלך הזה נסגר",()=>{const x=ls("gw",{});delete x[mk(m.i,n)];put("gw",x);redraw()})};const h=root.querySelector(".mv"),w=el("div","won");w.append(ico("check"));h.append(w);setTimeout(go,520)}));
  const r=el("div","two");r.append(ibtn("copy","להעתיק את הצעדים","",()=>copy(m.w.title+"\n"+S.map((s,i)=>(i+1)+". "+s).join("\n"))));
  const others=W.some((w,n)=>{const i=w.id||n;return i!==m.i&&(w.steps||[]).some((s,j)=>!d[mk(i,j)])});if(others)r.append(ibtn("later","לא השבוע","",()=>{const o=ls("gwskip",{}),old={...o};o[m.i]=iso(now()).slice(0,7)+Math.floor(now().getDate()/7);put("gwskip",o);redraw();toast("יחזור בשבוע הבא",()=>{put("gwskip",old);redraw()})}));b.append(r);
@@ -25,12 +27,14 @@ function moveCard(){const W=moves(),m=move(),c=el("section","hero mv");
  c.append(b);return c}
 function cycleCard(){const P=(G.funnel||{}).phases||[],x=P.find(p=>days(p.to)>=0);if(!x)return null;const a=days(x.from),c=el("section","note cyc");c.append(ico("grow"));const t=el("div");
  t.append(el("b",null,"מחזור ינואר: "+(a>0?x.name+" "+(a===1?"מחר":a===2?"בעוד יומיים":"בעוד "+a+" ימים")+" ("+dd(x.from)+")":x.name+" עכשיו, עד "+dd(x.to))),el("p",null,"הסטטוסים של המחזור נכנסים לבד ל״היום״, ביום הנכון."));c.append(t);return c}
-const PAGES=[["funnel","חומרים למחזור","מיילים, וואטסאפ, תמונות ולוח ימים",b=>funnel(b)],["prod","מוצרים והצעות","מה אפשר למכור, וצעד ראשון לכל אחד",b=>{prod(b);offers(b)}],["part","שותפים","הודעות לחברים, הסכם והחלטות",b=>part(b)],["mil","התוכנית למיליון","מחשבון ומסמכים. ההנחות שלנו, לא תוצאות",b=>mil(b)]];
+function open_(k){page=k;history.pushState({p:k},"",location.href);redraw();scrollTo(0,0)}
+function ans(b){b.append(el("p","sub","לוחצים על המילה שהוא כתב, מעתיקים ושולחים. לא מוכרים בתשובה הראשונה."));(G.answers||[]).forEach(a=>acc(b,a.t,"",b=>{const c=el("div","card");c.append(el("div","pre open",a.x),btn("להעתיק","copy wide",()=>copy(a.x)));b.append(c)}))}
+const PAGES=[["ans","תשובות ל״איפה התחלת?״","לפי המילה שהוא כתב",b=>ans(b)],["funnel","חומרים למחזור","מיילים, וואטסאפ, תמונות ולוח ימים",b=>funnel(b)],["prod","מוצרים והצעות","מה אפשר למכור, וצעד ראשון לכל אחד",b=>{prod(b);offers(b)}],["part","שותפים","הודעות לחברים, הסכם והחלטות",b=>part(b)],["mil","התוכנית למיליון","מחשבון ומסמכים. ההנחות שלנו, לא תוצאות",b=>mil(b)]];
 function mil(b){if((G.million||{}).rich)milRich(b,G.million);else b.append(el("div","empty","התוכנית עוד לא כאן"))}
 function redraw(){const y=scrollY;root.textContent="";
  if(page){const p=PAGES.find(x=>x[0]===page);root.append(ibtn("x","חזרה","back",()=>history.back()),el("h1","h1",p[1]));const b=el("div","leg");root.append(b);p[3](b);scrollTo(0,y);return}
  const m=moveCard();if(m)root.append(m);const c=cycleCard();if(c)root.append(c);
- const l=el("section","list");l.append(el("h2",null,"כשצריך"));PAGES.forEach(([k,t,s])=>{const r=btn("","rw big2",()=>{page=k;history.pushState({p:k},"",location.href);redraw();scrollTo(0,0)}),x=el("span","rt");x.append(el("b",null,t),el("small",null,s));r.append(x);l.append(r)});root.append(l)}
+ const l=el("section","list");l.append(el("h2",null,"כשצריך"));PAGES.forEach(([k,t,s])=>{const r=btn("","rw big2",()=>open_(k)),x=el("span","rt");x.append(el("b",null,t),el("small",null,s));r.append(x);l.append(r)});root.append(l)}
 addEventListener("popstate",e=>{page=(e.state||{}).p||"";redraw();scrollTo(0,0)});
 async function boot(){try{history.replaceState({},"",location.href);await openKey();G=await loadEnc("growth.enc",d=>{G=d;if(!touched)redraw()});redraw()}catch(e){noKey(root,e)}}
 
