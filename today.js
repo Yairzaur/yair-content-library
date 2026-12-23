@@ -26,7 +26,7 @@ function choose(c,s,not){
  const kitK=new Set([...not].map(x=>(get(x)||{}).k).filter(Boolean));
  const all=ITEMS.filter(i=>i.c===c&&i.p&&!i.x&&!PUB[i.id]&&!not.has(i.id)&&!kitK.has(i.k));
  const lvl=[i=>!recent.has(i.id)&&!v5.has(i.k),i=>!recent.has(i.id)&&!v1.has(i.k),i=>!v1.has(i.k)];
- for(const f of lvl){const l=all.filter(f);if(l.length)return l[Math.floor(Math.pow(Math.random(),1.5)*l.length)]}return null}
+ for(const f of lvl){const l=all.filter(f);if(l.length)return l[Math.floor(Math.pow(Math.random(),2.2)*l.length)]}return null}
 function build(s){const L=[],used=new Set();
  slots(s).forEach(([c,at,id])=>{let i=id?get(id):choose(c,s,used);
   if(!i&&!id)for(const o of["motivation","regular","riddles","daily"]){i=choose(o,s,used);if(i)break}

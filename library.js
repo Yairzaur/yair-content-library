@@ -28,7 +28,7 @@ function sheet(i){sheetFor=i.id;let o=document.querySelector(".sheet");if(o)o.re
  const s=el("div","sheet"),w=el("div");s.setAttribute("role","dialog");s.setAttribute("aria-label",title(i));const up=PUB[i.id];
  w.append(ibtn("x","חזרה לספרייה","back",()=>history.back()));const c=el("section","hero"),b=el("div","hbody"),shot=el("div","shot");shot.append(pic(i,800,true));
  if(i.v&&(i.t||i.c==="regular")){const p=btn("","pl",()=>{const r=FILES.get(i.id);if(!r||!r.file){toast(r&&r.err?"אי אפשר לנגן כאן. אפשר לפתוח בדרייב":"עוד רגע הסרטון מוכן לצפייה");return}const v=el("video");v.controls=true;v.playsInline=true;v.setAttribute("playsinline","");v.src=URL.createObjectURL(r.file);shot.textContent="";shot.append(v);v.play().catch(()=>{})});p.setAttribute("aria-label","לנגן את הסרטון");p.append(ico("play"));shot.append(p)}
- b.append(el("h1",null,title(i)));if(i.k)b.append(el("p","who",i.k));if(i.x)b.append(el("p","warn",i.x));
+ b.append(el("h1",null,title(i)));if(i.k)b.append(el("p","who",i.k));if(i.x){const w=el("p","warn");for(const s of i.x.split(/(\d[\d-]{8,}\d)/)){const n=el(/^\d/.test(s)?"bdi":"span",null,s);if(/^\d/.test(s))n.style.whiteSpace="nowrap";w.append(n)}b.append(w)}
  const mark=()=>{const old=PUB[i.id];setUp(i.id,Date.now());toast("עלה. נזכור את זה",()=>{setUp(i.id,old||0);refresh(i.id)});refresh(i.id);history.back()};
  if(up){const d=new Date(up);b.append(el("p","sub","עלה ב-"+d.getDate()+"."+(d.getMonth()+1)))}
  // קובץ שלא פתוח בקישור (בלי תמונה ממוזערת ובלי עותק מוצפן) נפתח רק בדרייב. קובץ ענק מכינים רק כשלוחצים.
