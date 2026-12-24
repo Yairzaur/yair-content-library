@@ -79,7 +79,7 @@ function media(i){const m=el("div","shot"),bg=pic(i,800,true);m.append(bg);
 function zoom(i){const z=el("div","zoom");z.setAttribute("role","dialog");z.append(pic(i,1200,true));const c=btn("","xx",()=>z.remove());c.setAttribute("aria-label","סגירה");c.append(ico("x"));z.append(c);z.onclick=()=>z.remove();document.body.append(z)}
 function capBox(i){const t=cap(i);if(!t)return null;const c=el("div","cap"),h=el("div","caph");h.append(el("b",null,"הטקסט לסטטוס"),ibtn("copy","להעתיק","mini",()=>copy(t)));c.append(h,el("p",null,t));return c}
 function hero(x,anim){const i=get(x.id),c=el("section","hero"+(i.c==="sale"?" sale":"")+(anim?" in":""));
- const top=el("div","htop");const w=x.nowish?"עכשיו":hm(x.a);top.append(el("b","clock",w),el("span","kind",i.c==="sale"?"מכירה · מחזור ינואר":CATS[i.c]));
+ const top=el("div","htop");const w=x.nowish?"עכשיו":hm(x.a);top.append(el("b","clock",w),el("span","kind",i.c==="sale"?(i.gift?"תוכן במתנה":"מכירה · מחזור ינואר"):CATS[i.c]));
  if(!x.nowish)top.append(el("small",null,wait(x.a-mins(now()))+", אפשר גם עכשיו"));
  const b=el("div","hbody"),hh=el("h1",i.c==="motivation"||i.c==="sale"?"vh":"",title(i));b.append(hh);if(i.k)b.append(el("p","who",i.k));
  if(i.nt)b.append(el("p","nt",i.nt));b.append(upBtn(i,s=>up(i,s)));
@@ -88,7 +88,7 @@ function hero(x,anim){const i=get(x.id),c=el("section","hero"+(i.c==="sale"?" sa
  if(i.a){const a=btn("מה התשובה?","quiet",()=>{a.textContent="התשובה: "+i.a});more.append(a)}
  const f=el("div","fold");f.append(top,media(i),b);c.append(f);if(more.firstChild)c.append(more);return c}
 function row(x,st){const i=get(x.id),b=btn("","rw "+(st||""),()=>{if(st==="ok"){const o=PUB[i.id];setUp(i.id,0);FOCUS=i.id;draw();toast("הוחזר לרשימה",()=>{setUp(i.id,o);FOCUS=null;draw()})}else if(!st){FOCUS=i.id;draw("in");scrollTo({top:0,behavior:"smooth"})}});
- const t=el("span","rt");t.append(el("b",null,title(i)),el("small",null,(i.c==="sale"?"מכירה · ":"")+(st==="ok"?"עלה ב-"+hm(mins(new Date(PUB[i.id]))):CATS[i.c]||"מחזור ינואר")));
+ const t=el("span","rt");t.append(el("b",null,title(i)),el("small",null,(i.c==="sale"&&!i.gift?"מכירה · ":"")+(st==="ok"?"עלה ב-"+hm(mins(new Date(PUB[i.id]))):CATS[i.c]||"מחזור ינואר")));
  const time=st==="ok"?ico("check"):el("span","tm",x.nowish?"עכשיו":hm(x.a!=null?x.a:x.at));b.append(time,pic(i,160),t);if(st==="ok")b.setAttribute("aria-label",title(i)+", עלה. לחיצה מחזירה לרשימה");return b}
 function head(p,quiet){const h=el("header","top"),d=now(),t=el("div");t.append(el("p","day",d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"}).replace("יום ","")));
  const n=p.done.length,all=n+p.todo.length;if(all&&!quiet){const dots=el("div","dots");dots.setAttribute("aria-hidden","true");for(let j=0;j<all;j++)dots.append(el("i",j<n?"f":""));const q=el("div","cnt");q.append(el("span",null,n+" מתוך "+all+" עלו"),dots);h.append(t,q)}else h.append(t);return h}
