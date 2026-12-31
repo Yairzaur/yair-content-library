@@ -28,7 +28,7 @@ function moveCard(){const W=moves(),m=move(),c=el("section","hero mv");
 function cycleCard(){const P=(G.funnel||{}).phases||[],x=P.find(p=>days(p.to)>=0);if(!x)return null;const a=days(x.from),c=el("section","note cyc");c.append(ico("grow"));const t=el("div");
  t.append(el("b",null,"מחזור ינואר: "+(a>0?x.name+" "+(a===1?"מחר":a===2?"בעוד יומיים":"בעוד "+a+" ימים")+" ("+dd(x.from)+")":x.name+" עכשיו, עד "+dd(x.to))),el("p",null,"הסטטוסים של המחזור נכנסים לבד ל״היום״, ביום הנכון."));c.append(t);return c}
 function open_(k){page=k;history.pushState({p:k},"",location.href);redraw();scrollTo(0,0)}
-function ans(b){b.append(el("p","sub","לוחצים על המילה שהוא כתב, מעתיקים ושולחים. לא מוכרים בתשובה הראשונה."));(G.answers||[]).forEach(a=>acc(b,a.t,"",b=>{const c=el("div","card");c.append(el("div","pre open",a.x),btn("להעתיק","copy wide",()=>copy(a.x)));b.append(c)}))}
+function ans(b){b.append(el("p","sub","לוחצים על מה שהוא כתב, מעתיקים ושולחים. כל תשובה נגמרת בשאלה אחת, כדי שהשיחה תמשיך."));(G.answers||[]).forEach(a=>acc(b,a.t,"",b=>{const c=el("div","card");c.append(el("div","pre open",a.x),btn("להעתיק","copy wide",()=>copy(a.x)));b.append(c)}))}
 const PAGES=[["ans","תשובות ל״איפה המקום שלך?״","לפי המילה שהוא כתב",b=>ans(b)],["funnel","חומרים למחזור","מיילים, וואטסאפ, תמונות ולוח ימים",b=>funnel(b)],["prod","מוצרים והצעות","מה אפשר למכור, וצעד ראשון לכל אחד",b=>{prod(b);offers(b)}],["part","שותפים","הודעות לחברים, הסכם והחלטות",b=>part(b)],["mil","התוכנית למיליון","מחשבון ומסמכים. ההנחות שלנו, לא תוצאות",b=>mil(b)]];
 function mil(b){if((G.million||{}).rich)milRich(b,G.million);else b.append(el("div","empty","התוכנית עוד לא כאן"))}
 function redraw(){const y=scrollY;root.textContent="";
